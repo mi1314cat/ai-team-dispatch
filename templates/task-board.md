@@ -1,5 +1,5 @@
 # 任务看板（真相源或镜像，二选一）
-更新：<日期时间>；真相源：<space|board>；WIP：running 叶子卡≤3，review≤2。
+更新：<日期时间>；真相源：<space|board>；WIP：running 叶子卡 3–5，review≤2，Ready≥3。
 ## 索引
 | id | title | state | owner | reviewer | priority | next/等谁 | budget_blocked |
 |---|---|---|---|---|---|---|---|

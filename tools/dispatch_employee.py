@@ -17,6 +17,7 @@
     --task-file task.md --out out.md
   # 或 --task "审查这段代码：..."
 
+边界：不建卡/不推进状态/不登记心跳，调用方先建子卡+running+心跳再跑，交回 move review 写证据；无工具循环，任务须自包含文本。
 护栏：
 - 任务文本疑似含密钥/token/密码样式直接拒绝派发（退出 2）。
 - max_tokens 默认 8192，防推理模型 reasoning 吃空 content；

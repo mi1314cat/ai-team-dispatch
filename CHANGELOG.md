@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 审查四缺口修复
+
+- 审查司/巡检岗落技能部门、config 槽位（review_board/patrol）、gates.api_review 门禁、cron 30 分钟与巡检/审查证据字段说明，不再只在 lessons。
+- 数据边界改通用占位二选一（strict 默认 / owner_relaxed 主人批准），config data.policy 选择，本地裁决可合并。
+- dispatch_employee 说明不建卡/不登记心跳、密钥只走 env、无工具循环与正确调用顺序。
+- space/spec/3D 旧口径清理：voxel 改 stepped_svg 默认（旧名兼容别名）、顾问常驻席位、WIP 统一 3–5/review≤2/Ready≥3。
+
 ## 2027-01-01 3D 建模实现文档
 
 - 新增 `docs/3d-implementation.md`：已落地 3D 调度室的可复现做法——浅等距阶梯 SVG + HTML 名牌、人物工位状态动画、多线流动、名牌双行模型名散开避让、手机分层、验收清单；README 加链接。

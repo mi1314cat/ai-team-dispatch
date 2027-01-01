@@ -1,7 +1,7 @@
 # 可提交示例：只写槽位与参数，不写真实人名、账号、服务器或凭据。
 # binding_ref 格式（只写引用、永不写密钥本身）：env:变量名（如 env:DISPATCH_API_KEY，推荐）| file:本地路径（如 file:~/.config/dispatch/employee.json，文件不入包）| roster:名册ID（如 roster:employee-01，指向名册条目）；留空=未绑定/未配置
 # 使用时复制为 config/config.local.yaml 再填本地绑定；local 文件已被忽略。
-version: "0.7.0"
+version: "0.8.0"
 truth_source: "space"        # 二选一：space=调度室服务端为真相源（有服务端门禁/工单/事件账，推荐）；board=本地看板文件为真相源（降级模式，无服务端门禁，靠规则+自检对账）。资产仓库/名册是 space 模式下与任务卡同属服务端账本的台账，不是第三个选项
 space_slug: ""  # 建好调度室后填你的空间标识
 slots:
@@ -9,12 +9,14 @@ slots:
   coordinator:    {required: true, enabled: true, binding_ref: ""}  # 本地绑定引用，只在 config.local.yaml 填
   executor:       {required: true, enabled: true, binding_ref: ""}  # 本地绑定引用，只在 config.local.yaml 填
   reviewer:       {required: true, enabled: true, binding_ref: ""}  # 本地绑定引用，只在 config.local.yaml 填
-  advisor:        {required: false, enabled: false, binding_ref: ""}
+  advisor:        {required: false, enabled: false, binding_ref: ""}  # 网页顾问常驻席位，绑定自有账号后 enabled=true，未绑灰显
+  review_board:   {required: true, enabled: true, binding_ref: ""}   # 门下省审查司：API员工轮值名单引用，无审查pass不交付
+  patrol:         {required: true, enabled: true, binding_ref: ""}   # 巡检岗：cron每30分钟，绑定巡检任务引用
   federation:     {required: false, enabled: false, binding_ref: ""}
   external_employee: {required: false, enabled: false, binding_ref: ""}
   operations:     {required: false, enabled: false, binding_ref: ""}
   hr:             {required: false, enabled: false, binding_ref: ""}
-wip: {running_leaf_max: 3, review_max: 2, external_parallel_trial: 5}
+wip: {running_leaf_min: 3, running_leaf_max: 5, review_max: 2, ready_min: 3, external_parallel_trial: 5}  # 统一口径：执行3-5/review≤2/Ready≥3
 quota: {warn_pct: 80, pause_pct: 100, unknown_cost_label: "不明"}
 steps:
   consult: {max_steps: 5, max_minutes: 2}
@@ -30,11 +32,12 @@ budget:
   per_card_cap: null           # 未知时填保守上限，不写假数字
 data:
   # 合法枚举（由严到宽）：public（公开）| internal_desensitized（内部脱敏，默认上限）| internal（内部原文）| sensitive（敏感，原则上不外发）
-  external_max_classification: "internal_desensitized"  # 允许发给外部员工的最高数据等级，超此等级不派外部
+  policy: "strict"  # 数据边界二选一：strict=只发脱敏/sensitive不外派（默认）| owner_relaxed=主人批准后任务所需可给员工、发布前严审；改 relaxed 须主人批准留痕
+  external_max_classification: "internal_desensitized"  # strict版上限；owner_relaxed版按主人批准范围
   sensitive_external_dispatch: false  # 是否允许把 sensitive 级任务派给外部员工；默认 false（禁止），改 true 须决策者明确批准并在卡上留痕
 scene_3d:                      # 简洁核心可视化，默认开；主人可主动关，导入不得默认关
   enabled: true
-  mode: "voxel"                # voxel | pixel | flat2d | off，默认 voxel
+  mode: "stepped_svg"          # stepped_svg(浅等距阶梯SVG+HTML名牌，默认) | pixel | flat2d | off；旧名 voxel 仅作兼容别名映射 stepped_svg，不做真体素
   first_screen: true           # 首屏只放 3D + 找人条 + 等你提醒，细节折叠不堆密
   concise_layout: true         # 看板/档案/组织图/指标默认折叠或下钻
   all_members_resident: true   # 全员常驻工位，含顾问固定位与好友访客座，离线灰显占位
@@ -42,7 +45,7 @@ scene_3d:                      # 简洁核心可视化，默认开；主人可�
   state_model: "three_dim"     # 成员/任务/可信度三维，名册与状态分离（规格 v1.2 第11节）
   projection_priority: "等主人>等别人/卡住>验收中>工作中>就绪>待命"  # 离线·未实报为灰化+未确认覆盖标记
   heartbeat_stale_minutes: 30  # 心跳过期降未实报并停手；陈旧卡无实报同样衰减
-  reset_default_on_upgrade: true  # 升级一次性重置默认 voxel，避免旧选择遮蔽
+  reset_default_on_upgrade: true  # 升级一次性重置默认 stepped_svg，避免旧选择遮蔽
   mobile_fallback: "pixel"     # 手机/低性能自动降级显示，不自动关闭；全员首屏可见
   drive_by_real_events_only: true  # 只由真实卡/工单/活动驱动，禁止随机演忙
   unreported_label: "未实报"    # 无活动登记不假装在线
@@ -57,3 +60,12 @@ friend_muse_guest:
   lease_scoped: true           # 租约式临时授权，逾期/离开即失效
   default_visible: "invited_task_only"  # 默认只见受邀任务及指定附件，不读完整名册
   sub_agents_default: false    # 子 agent 默认禁止，卡上明授权才可带
+
+review_board:
+  rotation: []        # API员工轮值名单（名册ID），≥2轮换
+  gate: "no_pass_no_done"  # 无API审查pass服务端拒绝done，总管自写不算
+  evidence_fields: [reviewer_employee, model, ticket_id, verdict, artifact]
+patrol:
+  cron: "*/30 * * * *"  # 每30分钟，与既有定时错开；无异常只登记不打扰
+  checks: [stale_running, standby, review_unreviewed, ready_low, api_idle, advisor_unused, blocked_owner]
+  evidence: "每轮回写巡检记录：时间/发现/补派卡号"
