@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 注册前调研 + 项目分色连线已施工
+
+- 新增 `docs/hr-research.md` 与 `tools/rate_calc.py`：免费 API 注册前调研清单/记录模板/淘汰判定，按 RPM/TPM 算派发并发（如 25 RPM 同厂商只派 2 路并行）。
+- `docs/project-lines.md` 规划已施工进调度室面板：项目分色线、动作线型、图例分组、点项目聚焦、服务端 projectId 快照与 gm 动作事件。
+
 ## 2027-01-01 放心模型真干活 + 项目分色连线
 
 - 新增 `docs/trusted-models.md`：放心厂商默认派执行切片、审查只占一路、禁止玩具派活、汇报三数、服务端执行覆盖门禁设计；新增机检工具 `tools/check_trusted_share.py`。
