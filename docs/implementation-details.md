@@ -956,3 +956,6 @@ A stranger implementer must pass all tests below.
 
 ---
 RESULT.md placeholder should be created separately.
+
+## 构建顺序（层层递进，不要跳级）
+L0 名册与心跳 → L1 任务卡与状态机 → L2 派活登记与事件 → L3 巡检核销与门禁 → 联邦工单与防串话 → 3D/连线可视化。先有真实数据再做视觉；每层验收非空再进下一层。
