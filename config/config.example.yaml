@@ -1,20 +1,21 @@
 # 可提交示例：只写槽位与参数，不写真实人名、账号、服务器或凭据。
+# binding_ref 格式（只写引用、永不写密钥本身）：env:变量名（如 env:DISPATCH_API_KEY，推荐）| file:本地路径（如 file:~/.config/dispatch/employee.json，文件不入包）| roster:名册ID（如 roster:employee-01，指向名册条目）；留空=未绑定/未配置
 # 使用时复制为 config/config.local.yaml 再填本地绑定；local 文件已被忽略。
 version: "0.7.0"
-truth_source: "space"        # space | board，二选一
+truth_source: "space"        # 二选一：space=调度室服务端为真相源（有服务端门禁/工单/事件账，推荐）；board=本地看板文件为真相源（降级模式，无服务端门禁，靠规则+自检对账）。资产仓库/名册是 space 模式下与任务卡同属服务端账本的台账，不是第三个选项
 space_slug: ""  # 建好调度室后填你的空间标识
 slots:
-  decision_maker: {required: true, enabled: true, binding_ref: ""  # 本地绑定引用，只在 config.local.yaml 填}
-  coordinator:    {required: true, enabled: true, binding_ref: ""  # 本地绑定引用，只在 config.local.yaml 填}
-  executor:       {required: true, enabled: true, binding_ref: ""  # 本地绑定引用，只在 config.local.yaml 填}
-  reviewer:       {required: true, enabled: true, binding_ref: ""  # 本地绑定引用，只在 config.local.yaml 填}
+  decision_maker: {required: true, enabled: true, binding_ref: ""}  # 本地绑定引用，只在 config.local.yaml 填
+  coordinator:    {required: true, enabled: true, binding_ref: ""}  # 本地绑定引用，只在 config.local.yaml 填
+  executor:       {required: true, enabled: true, binding_ref: ""}  # 本地绑定引用，只在 config.local.yaml 填
+  reviewer:       {required: true, enabled: true, binding_ref: ""}  # 本地绑定引用，只在 config.local.yaml 填
   advisor:        {required: false, enabled: false, binding_ref: ""}
   federation:     {required: false, enabled: false, binding_ref: ""}
   external_employee: {required: false, enabled: false, binding_ref: ""}
   operations:     {required: false, enabled: false, binding_ref: ""}
   hr:             {required: false, enabled: false, binding_ref: ""}
 wip: {running_leaf_max: 3, review_max: 2, external_parallel_trial: 5}
-quota: {warn_pct: 80, pause_pct: 100, unknown_联邦方t_label: "不明"}
+quota: {warn_pct: 80, pause_pct: 100, unknown_cost_label: "不明"}
 steps:
   consult: {max_steps: 5, max_minutes: 2}
   batch: {max_steps: 20, max_minutes: 10}
@@ -28,8 +29,9 @@ budget:
   currency: ""  # 你的预算单位，如 credits / CNY，未知留空
   per_card_cap: null           # 未知时填保守上限，不写假数字
 data:
-  external_max_classification: "internal_desensitized"
-  sensitive_external_dispatch: false
+  # 合法枚举（由严到宽）：public（公开）| internal_desensitized（内部脱敏，默认上限）| internal（内部原文）| sensitive（敏感，原则上不外发）
+  external_max_classification: "internal_desensitized"  # 允许发给外部员工的最高数据等级，超此等级不派外部
+  sensitive_external_dispatch: false  # 是否允许把 sensitive 级任务派给外部员工；默认 false（禁止），改 true 须决策者明确批准并在卡上留痕
 scene_3d:                      # 简洁核心可视化，默认开；主人可主动关，导入不得默认关
   enabled: true
   mode: "voxel"                # voxel | pixel | flat2d | off，默认 voxel

@@ -1,6 +1,6 @@
 # AI 团队调度工具包（Dispatch Kit）
 
-把一个主 AI 变成「总经理」：复杂任务自动建任务卡、拆给子代理和 API 模型员工并行干活、独立验收、状态全程可见。换一个 AI 接手，照接手包读一遍就能继续干活，不用靠聊天记录猜进度。
+把一个主 AI 变成「总经理」：复杂任务按提示词判定建任务卡（可能漏触发，见「诚实边界」）、拆给子代理和 API 模型员工并行干活、独立验收、状态全程可见。换一个 AI 接手，照接手包读一遍就能继续干活，不用靠聊天记录猜进度。
 
 ## 这是什么，解决什么问题
 
@@ -15,13 +15,13 @@
 
 ## 5 分钟装上
 
-前置：一个能读技能文件、能调工具的主 AI 环境（本包在 Muse 类 agent 环境实测；其他环境按同等概念适配）。
+前置：一个能读技能文件、能调工具的主 AI 环境（本包在 Muse 类 agent 环境实测；其他环境按同等概念适配）；**Python 3.9+，本包脚本仅用标准库，无需 pip 安装任何依赖**（已核 `tools/` 与 `examples/` 全部 import）。先验：`python3 --version`。
 
-1. **放技能**：把 `skill/SKILL.md` 放进你的技能目录。技能的 description 就是触发器：复杂任务（预计超半小时 / 多人多 agent 协作 / 对外交付 / 跨会话跟进，满足任一）自动走调度，简单任务直接做。
+1. **放技能**：把 `skill/SKILL.md` 放进你的技能目录。技能的 description 就是触发器：复杂任务（预计超半小时 / 多人多 agent 协作 / 对外交付 / 跨会话跟进，满足任一）**按提示词判定走调度——这是提示词层判定，可能漏触发，不是工具级硬拦截**（见「诚实边界」）；简单任务直接做。
 2. **贴触发片段**：把 `agents/AGENTS.snippet.md` 的「AI 团队调度触发」一节贴进常驻指令文件（如 AGENTS.md），让每个新聊天都先判定要不要建卡。
-3. **填配置**：复制 `config/config.example.yaml` 为 `config.local.yaml`，填你的绑定：决策者、总经理、调度室地址、已接入的 API 员工（只写凭据引用标签，**密钥本身永不进配置文件**）。没配置的槽位（如顾问）如实标未配置，不假装在职。
-4. **建调度室**（可选但推荐）：按 `docs/space-build-prompt.md` 与 `docs/space-import.md` 建一个任务卡服务（看板+服务端门禁+活动登记）。没有调度室时先用 `templates/task-board.md` 本地看板降级运行，恢复后再补录。
-5. **跑自检**：见下文，确认账本没漂移。
+3. **填配置**：复制 `config/config.example.yaml` 为 `config.local.yaml`，填你的绑定：决策者、总经理、调度室地址、已接入的 API 员工（只写凭据引用，格式如 `env:DISPATCH_API_KEY`，即「环境变量名」引用；**密钥本身永不进配置文件**，见 config 注释）。没配置的槽位（如顾问）如实标未配置，不假装在职。
+4. **建调度室**（可选但推荐）：按 `docs/space-build-prompt.md` 与 `docs/space-import.md` 建一个任务卡服务（看板+服务端门禁+活动登记）。没有调度室时先用 `templates/task-board.md` 本地看板降级运行，恢复后再补录。**注意：本地模式没有服务端门禁**——无验收进就绪、执行者自验收、无证据进完成在本地只能靠规则与自检事后发现，拦不住当下违规；下文「服务端硬门禁」只在建了调度室时成立。
+5. **跑自检**：先用包内合成样例验证工具本身能跑（预期退出码 0）：`python3 tools/dispatch_check.py examples/state.sample.json`；再对自己的账本跑，见下文。
 
 ## 第一张卡示例
 
@@ -37,27 +37,32 @@ forbidden：不存明文凭据；不改生产配置
 状态：backlog → ready（字段齐全才放行）→ running
 ```
 
-派每一路活同轮三件事：**建子卡（owner 写实际执行者）→ 状态推进到 running → 给执行成员登记心跳**。交回同轮推进到 review 并附证据（来源/方式/链接或命令/输出摘要，标注实测/模拟/未测）。验收通过才进 done，执行者不能标自己的卡完成。
+派每一路活同轮三件事：**建子卡（owner 写实际执行者）→ 状态推进到 running → 给执行成员登记真实事件（心跳由真实事件派生；手动登记心跳只证在线，不证工作中）**。交回同轮推进到 review 并附证据（来源/方式/链接或命令/输出摘要，标注实测/模拟/未测）。验收通过才进 done，执行者不能标自己的卡完成。
 
 ## 派 API 员工一条命令
 
-已接入的 API 模型员工（按名册分工：日常、硬活、第二意见各有主力）用一键工具派活，自动留工单日志：
+本工具不自带任何账号/通道，先接你自己的 OpenAI 兼容 API（环境变量通道，陌生人开箱照此可用；详见 `tools/README.md`）：
 
 ```bash
+export DISPATCH_API_BASE="https://api.example.com/v1"   # 你的服务商
+export DISPATCH_API_KEY="<your-key>"                    # 只走环境变量
+export DISPATCH_MODEL="your-model"
 python3 tools/dispatch_employee.py \
-  --employee adaption --card T-001 --task-file task.md \
-  --out out/review.md
-# --employee beam 小任务/审查；iceman 第二意见；--model 可覆盖默认模型
+  --card T-001 --task-file task.md --out out/review.md
+# --model 可覆盖默认模型；多员工在脚本 EMPLOYEE_PRESETS 填 base/model 后用 --employee <名> 选
 ```
 
-工具走正规连接器通道，密钥不进命令行/日志/产物；任务疑似含密钥样式直接拒绝；产物头标「待总经理验收」，模型输出不可信，必须复核。单轮问答式派活；要读/写隔离目录文件的活走 agent-worker 工具循环（list/read/write、路径牢笼、步数上限）。
+密钥不进命令行/日志/产物；任务疑似含密钥样式直接拒绝；产物头标「待总经理验收」，模型输出不可信，必须复核。单轮问答式派活；要读/写隔离目录文件的活走带工具循环的执行层（见 `docs/external-api.md`）。平台有连接器/保险库代持凭据时，替换脚本内 `call_employee()` 适配点即可。
 
 ## 跑自检
 
 ```bash
-# 把调度室 get_state 结果存成 JSON 后：
+# 1) 先跑包内合成健康样例（3 张 ready 卡、无漂移），验证安装：
+python3 tools/dispatch_check.py examples/state.sample.json
+# 预期输出含「无问题 ✓」，退出码 0
+# 2) 再跑自己的账本：把调度室 get_state 结果存成 JSON 后：
 python3 tools/dispatch_check.py state.json
-# 退出码 0=无问题 1=有问题清单 2=用法错误
+# 退出码 0=无问题 1=有问题清单 2=用法/读取错误；--help 看用法（退出码 0）
 ```
 
 自检抓七类漂移：running 卡无新鲜心跳、backlog 卡已有进度/结果（陈旧）、复杂卡 owner=总经理且无子卡（包办嫌疑）、review 超上限、ready 不足、成员全待命却有 running 卡、外部员工名册有却无工单。开工前和每轮汇报前跑一遍，问题清零或逐项在卡上说明。
@@ -86,10 +91,12 @@ dispatch-kit/
 └── examples/            # 试点数据与机检脚本
 ```
 
+3D 调度室照着做：[docs/3d-implementation.md](docs/3d-implementation.md)（浅等距阶梯 SVG + HTML 名牌、人物工位状态动画、多线流动、名牌模型名散开避让、手机分层，含验收清单）；选型调研见 `docs/3d-design-research.md`。
+
 ## 诚实边界
 
 - **触发靠判断，不是硬拦截**：技能 description + 常驻指令 + 记忆指针三层都是提示词层，平台没有「复杂任务先建卡」的工具级拦截。漏触发靠巡检对账和度量（触发机会/自动建卡率/未建卡派工率）发现，做不到 100% 硬保证。
-- 服务端门禁只能拦卡内非法流转，拦不住聊天里不建卡直接干活；预防靠封装入口让落账成为副产品，见 `docs/lessons.md`。
+- 服务端门禁只能拦卡内非法流转，拦不住聊天里不建卡直接干活；**无调度室的本地看板模式连服务端门禁都没有**，只有规则+自检事后对账。预防靠封装入口让落账成为副产品，见 `docs/lessons.md`。
 - 未配置的槽位（如网页版顾问）就是未配置，第二意见用独立子代理/API 复核模型替代并登记来源，不假装在职。
 - 界面只投影账本；账外干活界面永远看不见，靠自检与巡检兜底。
 

@@ -39,6 +39,9 @@ def main(argv):
     for a in argv[1:]:
         if a.startswith("--stale-minutes="):
             stale_min = float(a.split("=", 1)[1])
+    if any(a in ("-h", "--help") for a in argv[1:]):
+        print(__doc__.strip())
+        return 0
     if len(args) != 1:
         print(__doc__.strip())
         return 2
