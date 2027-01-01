@@ -91,6 +91,7 @@ dispatch-kit/
 └── examples/            # 试点数据与机检脚本
 ```
 
+放心模型默认派执行不只审查：[docs/trusted-models.md](docs/trusted-models.md)（含玩具任务机检 `tools/check_trusted_share.py`）；3D 连线颜色=项目、线型=动作：[docs/project-lines.md](docs/project-lines.md)。
 3D 调度室照着做：[docs/3d-implementation.md](docs/3d-implementation.md)（浅等距阶梯 SVG + HTML 名牌、人物工位状态动画、多线流动、名牌模型名散开避让、手机分层，含验收清单）；选型调研见 `docs/3d-design-research.md`。
 
 ## 诚实边界

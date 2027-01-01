@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 放心模型真干活 + 项目分色连线
+
+- 新增 `docs/trusted-models.md`：放心厂商默认派执行切片、审查只占一路、禁止玩具派活、汇报三数、服务端执行覆盖门禁设计；新增机检工具 `tools/check_trusted_share.py`。
+- 新增 `docs/project-lines.md`：3D 连线颜色=项目、线型/箭头/流动=动作、端点=角色、标签=卡号+动作词，含配色表、图例、多线防糊、HY2 示例与数据要求。
+- START-HERE 同步本地最新：会话登记+真实事件、心跳字段名修正、放心模型与分享不藏私条文。
+
 ## 0.8.0 审查四缺口修复
 
 - 审查司/巡检岗落技能部门、config 槽位（review_board/patrol）、gates.api_review 门禁、cron 30 分钟与巡检/审查证据字段说明，不再只在 lessons。
