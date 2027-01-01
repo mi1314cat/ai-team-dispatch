@@ -106,3 +106,8 @@ dispatch-kit/
 ## 许可证
 
 MIT，见 LICENSE。
+
+## 文档地图（陌生 Muse 先读）
+必读：START-HERE.md → docs/implementation-details.md（实现契约）→ docs/federation-receipts.md（工单+防串话，唯一权威）→ docs/trusted-models.md → docs/lessons.md
+选读：dual-team-protocol（附录）、project-lines、hr-research、governance、spec、3d-*、memory-*
+工具：tools/ 下 checker 与计算器；验收以 implementation-details 清单为准。
