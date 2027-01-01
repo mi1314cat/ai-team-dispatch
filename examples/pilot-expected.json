@@ -1,0 +1,379 @@
+{
+  "synthetic": true,
+  "sealed": true,
+  "note": "封存期望：跑试点前生成，验收只比对不修改；改期望须重跑生成并更新哈希清单，记录在 CHANGELOG。",
+  "records": [
+    {
+      "source_index": 1,
+      "id": "SYN-001",
+      "name": "Sample 1",
+      "email": "user1@example.invalid",
+      "score": 41,
+      "tags": [
+        "alpha"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 2,
+      "id": "SYN-002",
+      "name": "Sample 2",
+      "email": "user2@example.invalid",
+      "score": 42,
+      "tags": [
+        "alpha"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 3,
+      "id": "SYN-003",
+      "name": "Sample 3",
+      "email": "user3@example.invalid",
+      "score": 43,
+      "tags": [
+        "alpha",
+        "beta"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 4,
+      "id": "SYN-004",
+      "name": "Sample 4",
+      "email": "user4@example.invalid",
+      "score": null,
+      "tags": [
+        "alpha"
+      ],
+      "flags": [
+        "invalid_score"
+      ]
+    },
+    {
+      "source_index": 5,
+      "id": "SYN-005",
+      "name": "Sample 5",
+      "email": null,
+      "score": 45,
+      "tags": [
+        "alpha"
+      ],
+      "flags": [
+        "invalid_email"
+      ]
+    },
+    {
+      "source_index": 6,
+      "id": "SYN-006",
+      "name": "Sample 6",
+      "email": "user6@example.invalid",
+      "score": 46,
+      "tags": [
+        "alpha",
+        "beta"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 7,
+      "id": "SYN-007",
+      "name": null,
+      "email": "user7@example.invalid",
+      "score": 47,
+      "tags": [
+        "alpha"
+      ],
+      "flags": [
+        "missing_name"
+      ]
+    },
+    {
+      "source_index": 8,
+      "id": "SYN-008",
+      "name": "Sample 8",
+      "email": "user8@example.invalid",
+      "score": null,
+      "tags": [
+        "alpha"
+      ],
+      "flags": [
+        "invalid_score"
+      ]
+    },
+    {
+      "source_index": 9,
+      "id": "SYN-009",
+      "name": "Sample 9",
+      "email": "user9@example.invalid",
+      "score": 49,
+      "tags": [
+        "alpha",
+        "beta"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 10,
+      "id": "SYN-010",
+      "name": "Sample 10",
+      "email": null,
+      "score": 50,
+      "tags": [
+        "alpha"
+      ],
+      "flags": [
+        "invalid_email"
+      ]
+    },
+    {
+      "source_index": 11,
+      "id": "SYN-011",
+      "name": "Sample 11",
+      "email": "user11@example.invalid",
+      "score": 51,
+      "tags": [
+        "alpha"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 12,
+      "id": "SYN-012",
+      "name": "Sample 12",
+      "email": "user12@example.invalid",
+      "score": null,
+      "tags": [
+        "alpha",
+        "beta"
+      ],
+      "flags": [
+        "invalid_score"
+      ]
+    },
+    {
+      "source_index": 13,
+      "id": "SYN-013",
+      "name": "Sample 13",
+      "email": "user13@example.invalid",
+      "score": 53,
+      "tags": [
+        "alpha"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 14,
+      "id": "SYN-014",
+      "name": null,
+      "email": "user14@example.invalid",
+      "score": 54,
+      "tags": [
+        "alpha"
+      ],
+      "flags": [
+        "missing_name"
+      ]
+    },
+    {
+      "source_index": 15,
+      "id": "SYN-015",
+      "name": "Sample 15",
+      "email": null,
+      "score": 55,
+      "tags": [
+        "alpha",
+        "beta"
+      ],
+      "flags": [
+        "invalid_email"
+      ]
+    },
+    {
+      "source_index": 16,
+      "id": "SYN-016",
+      "name": "Sample 16",
+      "email": "user16@example.invalid",
+      "score": null,
+      "tags": [
+        "alpha"
+      ],
+      "flags": [
+        "invalid_score"
+      ]
+    },
+    {
+      "source_index": 17,
+      "id": "SYN-017",
+      "name": "Sample 17",
+      "email": "user17@example.invalid",
+      "score": 57,
+      "tags": [
+        "alpha"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 18,
+      "id": "SYN-018",
+      "name": "Sample 18",
+      "email": "user18@example.invalid",
+      "score": 58,
+      "tags": [
+        "alpha",
+        "beta"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 19,
+      "id": "SYN-019",
+      "name": "Sample 19",
+      "email": "user19@example.invalid",
+      "score": 59,
+      "tags": [
+        "alpha"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 20,
+      "id": "SYN-020",
+      "name": "Sample 20",
+      "email": null,
+      "score": null,
+      "tags": [
+        "alpha"
+      ],
+      "flags": [
+        "invalid_email",
+        "invalid_score"
+      ]
+    },
+    {
+      "source_index": 21,
+      "id": "SYN-021",
+      "name": null,
+      "email": "user21@example.invalid",
+      "score": 61,
+      "tags": [
+        "alpha",
+        "beta"
+      ],
+      "flags": [
+        "missing_name"
+      ]
+    },
+    {
+      "source_index": 22,
+      "id": "SYN-022",
+      "name": "Sample 22",
+      "email": "user22@example.invalid",
+      "score": 62,
+      "tags": [
+        "alpha"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 23,
+      "id": "SYN-023",
+      "name": "Sample 23",
+      "email": "user23@example.invalid",
+      "score": 63,
+      "tags": [
+        "alpha"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 24,
+      "id": "SYN-024",
+      "name": "Sample 24",
+      "email": "user24@example.invalid",
+      "score": null,
+      "tags": [
+        "alpha",
+        "beta"
+      ],
+      "flags": [
+        "invalid_score"
+      ]
+    },
+    {
+      "source_index": 25,
+      "id": "SYN-025",
+      "name": "Sample 25",
+      "email": null,
+      "score": 65,
+      "tags": [
+        "alpha"
+      ],
+      "flags": [
+        "invalid_email"
+      ]
+    },
+    {
+      "source_index": 26,
+      "id": "SYN-026",
+      "name": "Sample 26",
+      "email": "user26@example.invalid",
+      "score": 66,
+      "tags": [
+        "alpha"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 27,
+      "id": "SYN-027",
+      "name": "Sample 27",
+      "email": "user27@example.invalid",
+      "score": 67,
+      "tags": [
+        "alpha",
+        "beta"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 28,
+      "id": "SYN-028",
+      "name": null,
+      "email": "user28@example.invalid",
+      "score": null,
+      "tags": [
+        "alpha"
+      ],
+      "flags": [
+        "invalid_score",
+        "missing_name"
+      ]
+    },
+    {
+      "source_index": 29,
+      "id": "SYN-029",
+      "name": "Sample 29",
+      "email": "user29@example.invalid",
+      "score": 69,
+      "tags": [
+        "alpha"
+      ],
+      "flags": []
+    },
+    {
+      "source_index": 30,
+      "id": "SYN-030",
+      "name": "Sample 30",
+      "email": null,
+      "score": 70,
+      "tags": [
+        "alpha",
+        "beta"
+      ],
+      "flags": [
+        "invalid_email"
+      ]
+    }
+  ]
+}

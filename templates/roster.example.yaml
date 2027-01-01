@@ -1,0 +1,17 @@
+# 空槽位名册：真实绑定写本地 local 文件，不提交。
+slots:
+  - {slot_id: decision_maker, required: true, enabled: true, binding_ref: "", status: unconfigured}
+  - {slot_id: coordinator, required: true, enabled: true, binding_ref: "", status: unconfigured}
+  - {slot_id: executor, required: true, enabled: true, binding_ref: "", status: unconfigured}
+  - {slot_id: reviewer, required: true, enabled: true, binding_ref: "", status: unconfigured}
+  - {slot_id: advisor, required: false, enabled: false, binding_ref: "", status: unconfigured}
+  - {slot_id: federation, required: false, enabled: false, binding_ref: "", status: unconfigured}
+  - {slot_id: external_employee, required: false, enabled: false, binding_ref: "", status: unconfigured}
+member_fields:
+  credential_ref: ""       # 只写保险库引用标签
+  health_checked_at: ""
+  health_expires_at: ""
+  capability_probe: {version: "", checked_at: "", result: untested}
+  quota: {limit: null, used: null, reset_at: "", warn_pct: 80, pause_pct: 100}
+  onboarding: {registered: false, api_accessible: false, tool_capable: false, approved: false}
+# federation 槽位只记好友 Muse 的临时邀请记录（任务级、带期限），不记常驻绑定与对方凭据。

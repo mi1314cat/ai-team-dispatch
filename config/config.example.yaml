@@ -1,0 +1,57 @@
+# 可提交示例：只写槽位与参数，不写真实人名、账号、服务器或凭据。
+# 使用时复制为 config/config.local.yaml 再填本地绑定；local 文件已被忽略。
+version: "0.7.0"
+truth_source: "space"        # space | board，二选一
+space_slug: ""  # 建好调度室后填你的空间标识
+slots:
+  decision_maker: {required: true, enabled: true, binding_ref: ""  # 本地绑定引用，只在 config.local.yaml 填}
+  coordinator:    {required: true, enabled: true, binding_ref: ""  # 本地绑定引用，只在 config.local.yaml 填}
+  executor:       {required: true, enabled: true, binding_ref: ""  # 本地绑定引用，只在 config.local.yaml 填}
+  reviewer:       {required: true, enabled: true, binding_ref: ""  # 本地绑定引用，只在 config.local.yaml 填}
+  advisor:        {required: false, enabled: false, binding_ref: ""}
+  federation:     {required: false, enabled: false, binding_ref: ""}
+  external_employee: {required: false, enabled: false, binding_ref: ""}
+  operations:     {required: false, enabled: false, binding_ref: ""}
+  hr:             {required: false, enabled: false, binding_ref: ""}
+wip: {running_leaf_max: 3, review_max: 2, external_parallel_trial: 5}
+quota: {warn_pct: 80, pause_pct: 100, unknown_联邦方t_label: "不明"}
+steps:
+  consult: {max_steps: 5, max_minutes: 2}
+  batch: {max_steps: 20, max_minutes: 10}
+  build: {max_steps: 40, max_minutes: 30}
+  hard_cap: {max_steps: 60, max_minutes: 60}
+advisor:
+  consult_limit_per_card: 3
+  require_new_session_per_task: true
+budget:
+  parent_aggregate: true       # 子卡额度汇总到父卡，禁止拆单绕预算
+  currency: ""  # 你的预算单位，如 credits / CNY，未知留空
+  per_card_cap: null           # 未知时填保守上限，不写假数字
+data:
+  external_max_classification: "internal_desensitized"
+  sensitive_external_dispatch: false
+scene_3d:                      # 简洁核心可视化，默认开；主人可主动关，导入不得默认关
+  enabled: true
+  mode: "voxel"                # voxel | pixel | flat2d | off，默认 voxel
+  first_screen: true           # 首屏只放 3D + 找人条 + 等你提醒，细节折叠不堆密
+  concise_layout: true         # 看板/档案/组织图/指标默认折叠或下钻
+  all_members_resident: true   # 全员常驻工位，含顾问固定位与好友访客座，离线灰显占位
+  single_derived_state: true   # 八态是三维状态的展示投影，标签/气泡/姿势/2D 只读投影同源
+  state_model: "three_dim"     # 成员/任务/可信度三维，名册与状态分离（规格 v1.2 第11节）
+  projection_priority: "等主人>等别人/卡住>验收中>工作中>就绪>待命"  # 离线·未实报为灰化+未确认覆盖标记
+  heartbeat_stale_minutes: 30  # 心跳过期降未实报并停手；陈旧卡无实报同样衰减
+  reset_default_on_upgrade: true  # 升级一次性重置默认 voxel，避免旧选择遮蔽
+  mobile_fallback: "pixel"     # 手机/低性能自动降级显示，不自动关闭；全员首屏可见
+  drive_by_real_events_only: true  # 只由真实卡/工单/活动驱动，禁止随机演忙
+  unreported_label: "未实报"    # 无活动登记不假装在线
+
+friend_muse_guest:
+  enabled: false               # 好友 Muse 临时邀请，默认关，逐任务开启
+  standing_access: false       # 不常驻、不自动续权
+  task_scoped_envelope: true   # 权限包络写进外部依赖卡，带有效期
+  can_bring_own_team: true     # 可带自家团队，本方只对接其本人
+  important_work_allowed: true # 可托付重要活，仍须本地验收
+  t3_never: true               # 凭据/支付/账号/删核心资产永不给
+  lease_scoped: true           # 租约式临时授权，逾期/离开即失效
+  default_visible: "invited_task_only"  # 默认只见受邀任务及指定附件，不读完整名册
+  sub_agents_default: false    # 子 agent 默认禁止，卡上明授权才可带
