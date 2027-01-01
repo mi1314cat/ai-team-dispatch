@@ -59,3 +59,6 @@
 类型 TASK/ACK/UPDATE/RESULT/REVIEW/HANDOFF；状态 NEW/ACCEPTED/RUNNING/DONE/BLOCKED。
 错投：冻结→声明→原文 HANDOFF 转交→错误回复作废→正确方重新 ACK→登记对账（错投/转交/违规数）。
 本节为唯一权威，与其他文档冲突以本节为准。
+
+## 球权防双停
+一球一账、ACK才交、COMMIT才算、心跳续租、超时巡检、失联接管。传球未ACK球仍归原方；持球租约30分钟，心跳5分钟，巡检独立催办升级；无人认领自动指定接管，禁止双停静默。
