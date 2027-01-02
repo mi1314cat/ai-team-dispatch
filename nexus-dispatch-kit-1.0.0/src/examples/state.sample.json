@@ -1,0 +1,35 @@
+{
+  "_comment": "合成健康样例（非真实账本）：3 张 ready 卡满足 Ready>=3，无 running/review/backlog 漂移，成员无外部员工名册问题。dispatch_check 预期退出码 0。",
+  "tasks": [
+    {
+      "code": "T-101",
+      "state": "ready",
+      "owner": "executor-a",
+      "acceptance": "示例卡：验收标准已写明，等待派工"
+    },
+    {
+      "code": "T-102",
+      "state": "ready",
+      "owner": "executor-b",
+      "acceptance": "示例卡：验收标准已写明，等待派工"
+    },
+    {
+      "code": "T-103",
+      "state": "ready",
+      "owner": "executor-a",
+      "acceptance": "示例卡：验收标准已写明，等待派工"
+    }
+  ],
+  "members": [
+    {
+      "memberId": "executor-a",
+      "memberState": "standby"
+    },
+    {
+      "memberId": "executor-b",
+      "memberState": "standby"
+    }
+  ],
+  "activities": [],
+  "dispatches": []
+}

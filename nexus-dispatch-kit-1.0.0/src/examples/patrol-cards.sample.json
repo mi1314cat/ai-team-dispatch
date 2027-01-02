@@ -1,0 +1,4 @@
+{"tasks":[
+ {"id":1,"status":"ready","executor":null,"ballHolder":"gm","updatedAt":"2027-01-01T00:00:00Z"},
+ {"id":2,"status":"done","executor":"api-employee","ballHolder":"reviewer","updatedAt":"2027-01-01T00:00:00Z"}
+]}
