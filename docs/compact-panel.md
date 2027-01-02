@@ -9,3 +9,5 @@
 联邦：L2平级侧栏同高（定版，不压底层）。
 验收：首屏不滚动见3D+巡检+指标；层级与模板一致；线带卡号；手机390无横滚。
 agent_worker shell风险：DENY正则拦ssh/sudo/git push/密钥路径，任务目录牢笼，120s超时。
+
+定版：peerOf联邦tier=2平级侧栏；巡检push消费契约：调度室读actions逐条执行wake/assign/escalate并登记事件，无执行API时由总经理会话消费；panel.html为规格存根非完整源码，明示。
