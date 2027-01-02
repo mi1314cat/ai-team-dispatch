@@ -1,5 +1,12 @@
 # AI 团队主管派活制 share-kit v2.0.0
 主管 Muse 只拆活/派活/验收/打分，员工模型在 OpenCode 工位沙箱用自己的工具干完一整单。不转述、不代干。
+## 第一条命令：装工具、建自己的工作区
+```bash
+git clone https://github.com/mi1314cat/ai-team-dispatch.git && cd ai-team-dispatch/current
+bash install.sh ~/workspace/ai-team-installed   # 工具装本地、个人工作区另建，不碰作者数据
+bash accept.sh && python3 ~/workspace/ai-team-installed/panel/serve.py ~/workspace/ai-team-installed 18787
+```
+个人配置是模板复制：LEDGER/TRUSTED-MODELS/ASSETS/opencode.json 都有 .example，生成后进 .gitignore 永不进共享仓库。更新跑 `bash update.sh`：只更新工具文档、只补缺失，永不覆盖你的员工配置/总账/分数。
 ## 30分钟装好
 1. `bash install.sh`（OpenCode 1.19.6 钉版装本地 tools，不全局污染；建工位+总账+指定表+资产仓库骨架）
 2. `bash accept.sh` 验收：mock 工具循环+三项权限拦截+打分自检，全 PASS 才继续

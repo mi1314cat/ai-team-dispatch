@@ -13,11 +13,14 @@ if [ ! -x "$DEST/tools/opencode/node_modules/.bin/opencode" ]; then
 fi
 "$DEST/tools/opencode/node_modules/.bin/opencode" --version
 cp -r "$KIT"/{minimal-core,templates,panel,nexus-full,WORKFLOW-V2.md,ONBOARDING.md,UPDATE-FEEDBACK.md,MANIFEST.md,scorecard.py} "$DEST/"
-cp "$KIT"/workstation/{dispatch.sh,mock_server.py,bridge_template.py,opencode.json} "$DEST/workstation/"
+cp "$KIT"/workstation/{dispatch.sh,mock_server.py,bridge_template.py} "$DEST/workstation/"
+[ -f "$DEST/workstation/opencode.json" ] || cp "$KIT/opencode.json.example" "$DEST/workstation/opencode.json"
 chmod +x "$DEST/workstation/dispatch.sh"
-[ -f "$DEST/LEDGER.md" ] || cp "$KIT/templates/LEDGER.template.md" "$DEST/LEDGER.md"
-[ -f "$DEST/TRUSTED-MODELS.md" ] || cp "$KIT/templates/TRUSTED-MODELS.template.md" "$DEST/TRUSTED-MODELS.md"
-[ -f "$DEST/ASSETS.md" ] || cp "$KIT/templates/ASSETS.template.md" "$DEST/ASSETS.md"
+[ -f "$DEST/LEDGER.md" ] || cp "$KIT/LEDGER.md.example" "$DEST/LEDGER.md"
+[ -f "$DEST/TRUSTED-MODELS.md" ] || cp "$KIT/TRUSTED-MODELS.md.example" "$DEST/TRUSTED-MODELS.md"
+[ -f "$DEST/ASSETS.md" ] || cp "$KIT/ASSETS.md.example" "$DEST/ASSETS.md"
+cp -n "$KIT/.gitignore" "$DEST/.gitignore" 2>/dev/null || true
+cp "$KIT/update.sh" "$DEST/update.sh" 2>/dev/null || true
 echo "装好: $DEST"
 echo "面板: python3 $DEST/panel/serve.py $DEST 18787"
 echo "下一步: 读 ONBOARDING.md，先盘点 ASSETS.md 再一个一个问主人；跑 accept.sh 验收（在包目录）。"

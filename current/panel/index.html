@@ -8,86 +8,143 @@ h1{font-size:19px;margin:0}.badge{padding:2px 10px;border:1px solid #334155;bord
 .badge.warn{color:#fbbf24;border-color:#92600a}main{padding:14px;max-width:1400px;margin:auto}
 section{background:#0b1226;border:1px solid #1e2a4a;border-radius:14px;padding:14px;margin-bottom:14px}
 h2{font-size:15px;margin:0 0 10px;color:#93c5fd}
-/* 3D 场景 */
-#scene{position:relative;min-height:300px;background:radial-gradient(ellipse at 50% 0%,#16264d,#070b16 70%);border-radius:10px;overflow:hidden;perspective:900px}
-#floor{position:absolute;left:4%;right:4%;bottom:26px;height:150px;transform:rotateX(58deg);transform-origin:bottom;
- background:repeating-linear-gradient(90deg,#1e3a5f 0 2px,transparent 2px 56px),repeating-linear-gradient(0deg,#1e3a5f 0 2px,transparent 2px 56px),linear-gradient(#0e1a33,#0a1428);border:1px solid #2b4a7a;border-radius:8px}
-#desks{position:relative;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;padding:26px 10px 54px;z-index:2}
-.desk{width:150px;text-align:center;position:relative}
-.voxel{width:54px;height:54px;margin:0 auto;position:relative;transform-style:preserve-3d;animation:bob 2.4s ease-in-out infinite}
-.voxel .face{position:absolute;inset:0;border-radius:9px;border:2px solid rgba(255,255,255,.35)}
-.voxel .top{transform:rotateX(90deg) translateZ(27px);filter:brightness(1.5)}
-.voxel .side{transform:rotateY(90deg) translateZ(27px);filter:brightness(.65)}
-.voxel .front{transform:translateZ(27px);display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(0,0,0,.18)}
-@keyframes bob{0%,100%{transform:rotateX(-14deg) rotateY(-22deg) translateY(0)}50%{transform:rotateX(-14deg) rotateY(-22deg) translateY(-6px)}}
-.desk.idle .voxel{animation:none;filter:grayscale(.85);opacity:.45}
-.desk .screen{margin:8px auto 0;width:104px;height:44px;background:#0f172a;border:2px solid #334155;border-radius:6px;color:#7dd3fc;font-size:11px;padding:4px;overflow:hidden}
-.desk.working .screen{border-color:#22c55e;box-shadow:0 0 14px #22c55e66}
-.desk.blocked .screen{border-color:#ef4444;box-shadow:0 0 14px #ef444488;color:#fca5a5}
-.desk .plate{margin-top:6px;font-weight:700}.desk .sub{color:#94a3b8;font-size:12px}
-.hand{position:absolute;top:-16px;right:16px;font-size:22px;animation:wave 1s ease-in-out infinite}
+#errors{display:none;background:#450a0a;border:1px solid #ef4444;color:#fecaca;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+#legend{display:flex;flex-wrap:wrap;gap:12px;color:#94a3b8;font-size:12px;margin-bottom:8px}
+#legend b{color:#e2e8f0}
+#scene{position:relative;background:radial-gradient(ellipse at 50% 0%,#16264d,#070b16 72%);border-radius:10px;overflow:hidden;padding:10px 6px 16px}
+.tier{position:relative;margin:0 auto 4px;padding:8px 6px 10px;border-radius:10px;background:linear-gradient(#13234488,#0a142888);border:1px solid #24406e}
+.tier0{width:62%}.tier1{width:82%}.tier2{width:93%}.tier3{width:100%}
+.tier .tlabel{position:absolute;left:10px;top:4px;color:#7dd3fc;font-size:11px;letter-spacing:2px}
+.tier .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-top:14px}
+.desk{width:104px;text-align:center;position:relative;cursor:pointer;border-radius:10px;padding:4px 2px}
+.desk.sel{outline:2px solid #facc15;background:#1e293b88}
+.voxel{width:40px;height:40px;margin:0 auto;position:relative;transform-style:preserve-3d}
+.desk.working .voxel{animation:bob 2.4s ease-in-out infinite}
+.voxel .face{position:absolute;inset:0;border-radius:7px;border:2px solid rgba(255,255,255,.35)}
+.voxel .top{transform:rotateX(90deg) translateZ(20px);filter:brightness(1.5)}
+.voxel .side{transform:rotateY(90deg) translateZ(20px);filter:brightness(.65)}
+.voxel .front{transform:translateZ(20px);display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(0,0,0,.18)}
+@keyframes bob{0%,100%{transform:rotateX(-14deg) rotateY(-22deg) translateY(0)}50%{transform:rotateX(-14deg) rotateY(-22deg) translateY(-5px)}}
+.desk.idle,.desk.standby{opacity:.55}.desk.idle .voxel,.desk.standby .voxel{filter:grayscale(.85)}
+.desk .screen{margin:6px auto 0;width:96px;min-height:30px;background:#0f172a;border:2px solid #334155;border-radius:6px;color:#7dd3fc;font-size:10px;padding:3px;overflow:hidden}
+.desk.working .screen{border-color:#22c55e;box-shadow:0 0 12px #22c55e66}
+.desk.blocked .screen{border-color:#ef4444;box-shadow:0 0 12px #ef444488;color:#fca5a5}
+.desk .plate{margin-top:4px;font-weight:700;font-size:12px;word-break:break-all}
+.desk .sub{color:#94a3b8;font-size:10px}.desk .hb{color:#64748b;font-size:10px}
+.desk .hb.fresh{color:#4ade80}
+.hand{position:absolute;top:-14px;right:8px;font-size:20px;animation:wave 1s ease-in-out infinite;z-index:3}
 @keyframes wave{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(16deg)}}
-#wires{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.wire{fill:none;stroke-width:2.5;stroke-dasharray:7 6;animation:flow 1.1s linear infinite;opacity:.85}
+#wires{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.wire{fill:none;stroke-width:2.2;opacity:.95;pointer-events:stroke;cursor:pointer;filter:drop-shadow(0 0 3px currentColor) brightness(1.25)}
+.wire.flow{stroke-dasharray:7 6;animation:flow 1s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-13}}
-/* 看板 */
+.wire.dim,.wlabel.dim{opacity:.14}.wire.sel{stroke-width:3;filter:drop-shadow(0 0 5px currentColor) brightness(1.4)}
+.wlabel{font-size:11.5px;font-weight:600;paint-order:stroke;stroke:#070b16;stroke-width:2.5;filter:brightness(1.3)}
 #board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .col{background:#0a1122;border:1px solid #1e2a4a;border-radius:10px;padding:9px;min-height:90px}
-.col h3{margin:0 0 8px;font-size:13px}.card{background:#111c3a;border-left:4px solid #38bdf8;border-radius:8px;padding:8px;margin-bottom:8px}
-.card b{display:block;font-size:13px}.card span{color:#94a3b8;font-size:12px;display:block}
+.col h3{margin:0 0 8px;font-size:13px}.card{background:#111c3a;border-left:4px solid #38bdf8;border-radius:8px;padding:8px;margin-bottom:8px;cursor:pointer}
+.card.sel{outline:2px solid #facc15}.card b{display:block;font-size:13px}.card span{color:#94a3b8;font-size:12px;display:block}
 .card .chip{display:inline-block;padding:0 7px;border-radius:99px;background:#1e293b;color:#93c5fd;font-size:11px;margin-right:4px}
-/* 表格/专区 */
 table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid #1e2a4a;text-align:left;font-size:13px}
 .mark-正常{color:#4ade80}.mark-降级{color:#fbbf24}.mark-停用观察{color:#f87171}
 #projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .proj{background:#0a1122;border:1px solid #1e2a4a;border-radius:10px;padding:10px}
 .bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%}
-@media(max-width:820px){#board{grid-template-columns:repeat(2,1fr)}.desk{width:118px}}
+@media(max-width:820px){#board{grid-template-columns:repeat(2,1fr)}
+ .tier0,.tier1,.tier2,.tier3{width:100%}
+ .desk{width:72px}.voxel{width:28px;height:28px}
+ .voxel .top{transform:rotateX(90deg) translateZ(14px)}.voxel .side{transform:rotateY(90deg) translateZ(14px)}
+ .voxel .front{transform:translateZ(14px);font-size:13px}
+ .desk .screen,.desk .sub{display:none}.desk .plate{font-size:10px}.wlabel{font-size:11px}}
+/* 俯视/3D 投影切换(联邦反馈判定进规格):同源事件只换投影,手机默认俯视、桌面默认 3D */
+#viewtoggle{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}
+#viewtoggle button{background:#0f172a;color:#93c5fd;border:1px solid #334155;border-radius:99px;
+ padding:4px 16px;font-size:13px;cursor:pointer;min-height:32px}
+#viewtoggle button.on{background:#0e7490;color:#fff;border-color:#22d3ee;font-weight:700}
+/* 正俯视:平面圆座全席位展开,连线弯曲散开,标签/细线高亮/箭头与 3D 同一份 wires */
+#scene.topview{background:radial-gradient(ellipse at 50% 50%,#122344,#070b16 78%)}
+#scene.topview .tier{width:100%;background:#0a142866;border-style:dashed}
+#scene.topview .desk{width:88px}
+#scene.topview .voxel{animation:none;width:38px;height:38px}
+#scene.topview .voxel .top,#scene.topview .voxel .side{display:none}
+#scene.topview .voxel .front{transform:none;border-radius:50%}
+#scene.topview .desk .screen{display:none}
+#scene.topview .desk .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:820px){#scene.topview .desk{width:64px}
+ #scene.topview .voxel{width:32px;height:32px}
+ #scene.topview .desk .sub{font-size:8.5px;line-height:1.25}
+ #scene.topview .desk .plate{font-size:10.5px}}
 </style></head><body>
 <header><h1>🧠 AI 团队调度室</h1><span class="badge" id="mode">加载中…</span><span class="badge" id="counts"></span>
-<span class="badge">总账唯一真相源 · 状态不演忙</span></header>
+<span class="badge">总账唯一真相源 · 无真实事件不画线 · 心跳只证在线</span></header>
 <main>
-<section><h2>🏢 3D 工位场景（名牌=正在做的事 · 举手=等主人 · 红屏=卡住 · 灰显=空闲）</h2>
-<div id="scene"><div id="floor"></div><svg id="wires"></svg><div id="desks"></div></div></section>
+<div id="errors"></div>
+<section><h2><span id="stage-title">🏢 阶梯金字塔 3D（全席位 · 灰显=空闲/占位 · 举手=等主人 · 红屏=卡住）</span><span id="viewtoggle" role="group" aria-label="舞台投影切换:3D 阶梯或正俯视(同源事件只换投影)"><button type="button" data-view="3d" aria-pressed="false" onclick="setView('3d')">3D</button><button type="button" data-view="topview" aria-pressed="false" onclick="setView('topview')">俯视</button></span></h2>
+<div id="legend"><span><b>俯视/3D</b>只换投影不换数据(手机默认俯视全线展开)</span><span><b>颜色</b>=项目</span><span><b>实线流动</b>=派活/执行(新鲜事件)</span><span><b>长虚线</b>=审查/等拍板</span><span><b>点线</b>=顾问/巡检</span><span><b>双线</b>=联邦</span><span><b>静止</b>=无新鲜事件不流动</span><span>点线/工位/卡高亮</span></div>
+<div id="scene"><svg id="wires"></svg><div id="tiers"></div></div></section>
 <section><h2>📋 任务卡看板</h2><div id="board"></div></section>
 <section><h2>🗂 项目专区</h2><div id="projects"></div></section>
 <section><h2>🏆 打分榜（近10次 · &lt;60降级 · &lt;40或连零3次停用观察）</h2><div id="scores"></div></section>
 </main>
 <script>
-const SAMPLE={sample:true,cards:[
-{id:"C-001",title:"示例:工位派活验证",detail:"沙箱真派一单验收",state:"doing",owner:"模型A",color:"#38bdf8"},
-{id:"C-002",title:"示例:等主人指定模型",detail:"指定后派重活",state:"waiting",owner:"",color:"#fbbf24"},
-{id:"C-003",title:"示例:旧项目搁置",detail:"不催不派活",state:"shelved",owner:"",color:"#fb923c"},
-{id:"C-004",title:"示例:首派已交付",detail:"验收打分归档",state:"done",owner:"模型B",color:"#34d399"}],
-people:[{name:"主管",vendor:"Muse",role:"拆活/派活/验收",color:"#a78bfa",doing:"示例:工位派活验证",state:"working",avg10:null,mark:""},
-{name:"模型A",vendor:"厂商A",role:"重活主力",color:"#38bdf8",doing:"示例:工位派活验证",state:"working",avg10:86,mark:"正常"},
-{name:"模型B",vendor:"厂商A",role:"跑量小活",color:"#34d399",doing:"",state:"idle",avg10:52,mark:"降级"}],
-board:[{employee:"模型A",model:"model-a",avg10:86,count:12,mark:"正常",last_task:"示例任务"},
-{employee:"模型B",model:"model-b",avg10:52,count:10,mark:"降级",last_task:"示例任务"}],
-counts:{doing:1,waiting:1,shelved:1,done:1}};
+const SAMPLE={sample:true,errors:[],counts:{doing:1,waiting:1,shelved:1,done:1},
+cards:[{id:"C-001",title:"示例:工位派活验证",detail:"沙箱真派一单",state:"doing",owner:"模型A",color:"#00bfff",project:"示例",abbr:"EX"},
+{id:"C-002",title:"示例:等主人指定",detail:"指定后派重活",state:"waiting",owner:"",color:"#ffaa00",project:"示例",abbr:"EX"},
+{id:"C-004",title:"示例:已交付",detail:"归档无线",state:"done",owner:"模型B",color:"#00e676",project:"示例",abbr:"EX"}],
+people:[{name:"主管",vendor:"Muse",role:"拆活/派活/验收",color:"#b388ff",tier:0,doing:"示例:工位派活验证",state:"working",event_fresh:true,heartbeat_age_min:3},
+{name:"顾问·网页GPT",vendor:"顾问",role:"规划/挑错",color:"#64748b",tier:0,doing:"",state:"idle",event_fresh:false,heartbeat_age_min:null},
+{name:"模型A",vendor:"厂商A",role:"重活主力",color:"#00bfff",tier:1,doing:"示例:工位派活验证",state:"working",event_fresh:true,heartbeat_age_min:2,avg10:86,mark:"正常"},
+{name:"模型B",vendor:"厂商A",role:"跑量",color:"#00e676",tier:1,doing:"",state:"idle",event_fresh:false,heartbeat_age_min:null,avg10:52,mark:"降级"}],
+wires:[{from:"主管",to:"模型A",card:"C-001",action:"派活",label:"C-001·派活",color:"#00bfff",style:"solid",flow:true,age_min:3}],
+board:[{employee:"模型A",model:"model-a",avg10:86,count:12,mark:"正常",last_task:"示例"}]};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const COLS=[["doing","🔵 干中"],["waiting","🙋 等主人"],["shelved","⏸ 搁置"],["done","✅ 已完成"]];
-function render(d){
- document.getElementById("mode").textContent=d.sample?"⚠ 示例数据演示（跑 gen_panel_data.py 生成真实数据）":"真实数据 · panel-data.json";
- document.getElementById("mode").className="badge"+(d.sample?" warn":"");
- document.getElementById("counts").textContent=`干中 ${d.counts.doing} · 等主人 ${d.counts.waiting} · 搁置 ${d.counts.shelved} · 已完成 ${d.counts.done}`;
+const TIERS=["指挥层","执行层","审查·巡检层","联邦·访客·占位层"];
+const DASH={solid:"",longdash:"16 8",dotdash:"16 6 3 6",dotted:"2 7",double:"",grey:"8 8"};
+let DATA=null,SEL=null;
+/* 俯视切换:手机窄屏 3D 线压扁看不清默认正俯视,桌面默认 3D;手动选择按设备类记住 */
+let VIEW=(()=>{try{const m=matchMedia("(max-width:820px)").matches;
+ const sv=localStorage.getItem(m?"panel-projection-mobile":"panel-projection-desktop");
+ if(sv==="3d"||sv==="topview")return sv;return m?"topview":"3d"}catch(e){return "3d"}})();
+function setView(v){VIEW=v;
+ try{const m=matchMedia("(max-width:820px)").matches;
+  localStorage.setItem(m?"panel-projection-mobile":"panel-projection-desktop",v)}catch(e){}
+ const sc=document.getElementById("scene");
+ sc.classList.toggle("topview",v==="topview");sc.dataset.view=v;
+ document.querySelectorAll("#viewtoggle button").forEach(b=>{const on=b.dataset.view===v;
+  b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
+ document.getElementById("stage-title").textContent=v==="topview"
+  ?"🗺 正俯视（全席位 · 全线展开 · 与 3D 同源事件）"
+  :"🏢 阶梯金字塔 3D（全席位 · 灰显=空闲/占位 · 举手=等主人 · 红屏=卡住）";
+ if(DATA)requestAnimationFrame(()=>drawWires(DATA));}
+function hb(p){if(p.heartbeat_age_min==null)return '<div class="hb">♥ 未实报</div>';
+ const a=p.heartbeat_age_min;return a>30?`<div class="hb">♥ 过期${Math.round(a)}m·未确认</div>`:`<div class="hb fresh">♥ 在线 ${Math.round(a)}m前</div>`}
+function render(d){DATA=d;
+ const mode=document.getElementById("mode");
+ mode.textContent=d.sample?"⚠ 示例数据演示（跑 gen_panel_data.py 生成真实数据）":"真实数据 · panel-data.json";
+ mode.className="badge"+(d.sample?" warn":"");
+ document.getElementById("counts").textContent=`干中 ${d.counts.doing} · 等主人 ${d.counts.waiting} · 搁置 ${d.counts.shelved} · 已完成 ${d.counts.done} · 席位 ${d.people.length}`;
+ const errs=d.errors||[],eb=document.getElementById("errors");
+ eb.style.display=errs.length?"block":"none";
+ eb.innerHTML=errs.length?"⛔ 数据对账报错（不静默）：<br>"+errs.map(esc).join("<br>"):"";
  const waiting=d.counts.waiting>0;
- document.getElementById("desks").innerHTML=d.people.map((p,i)=>{
-  const st=p.state==="working"?"working":(p.state==="blocked"?"blocked":"idle");
-  const face=st==="working"?"💻":st==="blocked"?"⛔":"💤";
-  const hand=(i===0&&waiting)?'<div class="hand">🙋</div>':"";
-  return `<div class="desk ${st}" data-person="${esc(p.name)}">${hand}
-   <div class="voxel"><div class="face top" style="background:${p.color}"></div>
-   <div class="face side" style="background:${p.color}"></div>
-   <div class="face front" style="background:${p.color}">${face}</div></div>
-   <div class="screen">${esc(p.doing||"空闲 · 不演忙")}</div>
-   <div class="plate" style="color:${p.color}">${esc(p.name)}</div>
-   <div class="sub">${esc(p.vendor)} · ${esc(p.role)}${p.avg10!=null?` · 近10次 ${p.avg10} <span class="mark-${esc(p.mark)}">${esc(p.mark)}</span>`:""}</div></div>`}).join("");
+ document.getElementById("tiers").innerHTML=TIERS.map((label,t)=>{
+  const ps=d.people.filter(p=>(p.tier??1)===t);if(!ps.length)return "";
+  return `<div class="tier tier${t}"><div class="tlabel">${label}</div><div class="row">${ps.map(p=>{
+   const st=p.state==="working"&&p.event_fresh?"working":p.state==="blocked"?"blocked":p.state==="standby"?"standby":"idle";
+   const face=st==="working"?"💻":st==="blocked"?"⛔":"💤";
+   const hand=(p.name==="主管"&&waiting)?'<div class="hand">🙋</div>':"";
+   const scr=st==="working"?esc(p.doing):st==="standby"?esc(p.doing||"未实报"):"空闲 · 不演忙";
+   return `<div class="desk ${st}" data-person="${esc(p.name)}" onclick="selectPerson('${esc(p.name)}')">${hand}
+    <div class="voxel"><div class="face top" style="background:${p.color}"></div><div class="face side" style="background:${p.color}"></div>
+    <div class="face front" style="background:${p.color}">${face}</div></div>
+    <div class="screen">${scr}</div><div class="plate" style="color:${p.color}">${esc(p.name)}</div>
+    <div class="sub">${esc(p.vendor)} · ${esc(p.role)}${p.avg10!=null?` · ${p.avg10} <span class="mark-${esc(p.mark)}">${esc(p.mark)}</span>`:""}</div>${hb(p)}</div>`}).join("")}</div></div>`}).join("");
  document.getElementById("board").innerHTML=COLS.map(([s,label])=>{
   const cs=d.cards.filter(c=>c.state===s);
   return `<div class="col"><h3>${label}（${cs.length}）</h3>${cs.map(c=>
-   `<div class="card" style="border-left-color:${c.color}"><b>${esc(c.id)} ${esc(c.title)}</b>
-    <span>${esc(c.detail)}</span><span class="chip">owner: ${esc(c.owner||"未派")}</span>
+   `<div class="card" data-card="${esc(c.id)}" style="border-left-color:${c.color}" onclick="selectCard('${esc(c.id)}')"><b>${esc(c.id)} ${esc(c.title)}</b>
+    <span>${esc(c.detail)}</span><span class="chip">${esc(c.abbr||c.project||"")}</span><span class="chip">owner: ${esc(c.owner||"未派")}</span>
     <span class="chip">验收: 产物/diff</span></div>`).join("")||'<span style="color:#64748b">空</span>'}</div>`}).join("");
  const doing=d.cards.filter(c=>c.state==="doing");
  document.getElementById("projects").innerHTML=(doing.length?doing:d.cards).slice(0,6).map(c=>{
@@ -96,26 +153,75 @@ function render(d){
    <div style="color:#94a3b8;font-size:12px">${esc(c.id)} · ${esc(c.state)} · owner ${esc(c.owner||"未派")}</div>
    <div class="bar"><i style="width:${pct}%;background:${c.color}"></i></div></div>`}).join("");
  document.getElementById("scores").innerHTML=d.board.length?
-  `<table><tr><th>员工</th><th>模型</th><th>近10次均分</th><th>样本</th><th>标记</th><th>最近任务</th></tr>${
+  `<table><tr><th>员工</th><th>模型</th><th>近10次</th><th>样本</th><th>标记</th><th>最近任务</th></tr>${
    d.board.map(b=>`<tr><td>${esc(b.employee)}</td><td>${esc(b.model)}</td><td>${b.avg10}</td><td>${b.count}</td>
    <td class="mark-${esc(b.mark)}">${esc(b.mark)}</td><td>${esc(b.last_task)}</td></tr>`).join("")}</table>`
   :'<span style="color:#64748b">暂无打分记录</span>';
- drawWires(d);
+ requestAnimationFrame(()=>drawWires(d));
 }
 function drawWires(d){
  const svg=document.getElementById("wires"),scene=document.getElementById("scene");
  const sr=scene.getBoundingClientRect();svg.setAttribute("viewBox",`0 0 ${sr.width} ${sr.height}`);
- const desks=[...document.querySelectorAll(".desk")];if(desks.length<2)return;
- const pt=el=>{const r=el.getBoundingClientRect();return[r.left-sr.left+r.width/2,r.top-sr.top+30]};
- const [x0,y0]=pt(desks[0]);let paths="";
- d.people.slice(1).forEach((p,i)=>{
-  if(p.state!=="working")return;
-  const [x1,y1]=pt(desks[i+1]);const mx=(x0+x1)/2,my=Math.min(y0,y1)-46;
-  const card=d.cards.find(c=>c.state==="doing"&&(c.owner===p.name||c.title===p.doing));
-  paths+=`<path class="wire" stroke="${p.color}" d="M${x0},${y0} Q${mx},${my} ${x1},${y1}"/>
-   <text x="${mx}" y="${my+4}" fill="${p.color}" font-size="12" text-anchor="middle">${esc(card?card.id:"派活")}</text>`});
- svg.innerHTML=paths;
+ const pos={};document.querySelectorAll(".desk").forEach(el=>{const r=el.getBoundingClientRect();
+  pos[el.dataset.person]=[r.left-sr.left+r.width/2,r.top-sr.top+24]});
+ scene.dataset.seats=String(Object.keys(pos).length);
+ const labelBoxes=[]; /* 标签避让:贪心选不压其它标签/席位的偏移,标签全保留不删 */
+ let out="",drawn=0; /* 箭头显式多边形:marker context-stroke 多浏览器不支持会隐形,最初版指向性靠箭头 */
+ (d.wires||[]).forEach((w,i)=>{
+  if(!pos[w.from]||!pos[w.to])return; /* 无真实事件源的线不存在于 wires,不推导不画;两种投影同口径 */
+  drawn++;
+  const [x0,y0]=pos[w.from],[x1,y1]=pos[w.to];
+  /* 同端点多线扇形错开;俯视沿法线大弯散开全线展开,3D 保持原上拱 */
+  const sib=(d.wires||[]).filter(x=>(x.from===w.from&&x.to===w.to)||(x.from===w.to&&x.to===w.from));
+  const spread=sib.indexOf(w)-(sib.length-1)/2;
+  const ddx0=x1-x0,ddy0=y1-y0,clen=Math.hypot(ddx0,ddy0)||1,nx=-ddy0/clen,ny=ddx0/clen;
+  let mx,my;
+  if(VIEW==="topview"){const bow=Math.min(72,Math.max(24,clen*.24))*(i%2?1:-1)+spread*36;
+   mx=(x0+x1)/2+nx*bow;my=(y0+y1)/2+ny*bow;}
+  else{const off=(i%2?26:-26)+spread*20;mx=(x0+x1)/2+off;my=Math.max(20,Math.min(y0,y1)-44-((i%3)*16));}
+  const path=`M${x0},${y0} Q${mx},${my} ${x1},${y1}`;
+  const dim=SEL&&!(SEL.type==="wire"&&SEL.i===i)&&!(SEL.type==="person"&&(w.from===SEL.v||w.to===SEL.v))&&!(SEL.type==="card"&&w.card===SEL.v);
+  const sel=SEL&&((SEL.type==="wire"&&SEL.i===i)||(SEL.type==="person"&&(w.from===SEL.v||w.to===SEL.v))||(SEL.type==="card"&&w.card===SEL.v));
+  const dash=w.flow?"":(DASH[w.style]||"");
+  /* 终点切线方向箭头(谁派谁):tip 在目标席位上方,沿曲线切线回退 */
+  const dx=x1-mx,dy=y1-my,dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,px=-uy,py=ux;
+  const tx=x1-ux*18,ty=y1-uy*18,aw=sel?7:5.5,al=sel?15:12;
+  const arrow=`${tx},${ty} ${tx-ux*al+px*aw},${ty-uy*al+py*aw} ${tx-ux*al-px*aw},${ty-uy*al-py*aw}`;
+  /* 中段小箭羽:长线中途也能一眼看方向,位置取曲线 t=.55 */
+  const t=.55,qx=(1-t)*(1-t)*x0+2*(1-t)*t*mx+t*t*x1,qy=(1-t)*(1-t)*y0+2*(1-t)*t*my+t*t*y1;
+  const mdx=2*(1-t)*(mx-x0)+2*t*(x1-mx),mdy=2*(1-t)*(my-y0)+2*t*(y1-my),ml=Math.hypot(mdx,mdy)||1,mux=mdx/ml,muy=mdy/ml,mpx=-muy,mpy=mux;
+  const chev=`${qx+mux*6},${qy+muy*6} ${qx-mux*5+mpx*4.5},${qy-muy*5+mpy*4.5} ${qx-mux*5-mpx*4.5},${qy-muy*5-mpy*4.5}`;
+  /* 标签=项目+卡号+动作,两种投影一致保留:wire.label 缺项目时从卡面 abbr 补 */
+  const card=(d.cards||[]).find(c=>c.id===w.card),proj=card?(card.abbr||card.project||""):"";
+  const labelText=proj&&!String(w.label).startsWith(proj)?`${proj} ${w.label}`:w.label;
+  const hw=[...labelText].reduce((s,ch)=>s+(ch.charCodeAt(0)>255?11.5:6.5),0)/2+5;
+  const bx=.25*x0+.5*mx+.25*x1,by=.25*y0+.5*my+.25*y1-6;
+  const seatBoxes=Object.values(pos).map(([sx,sy])=>({x:sx,y:sy+16,hw:40,hh:34}));
+  const hit=(x,y)=>[...labelBoxes,...seatBoxes].some(b=>Math.abs(b.x-x)<b.hw+hw&&Math.abs(b.y-y)<b.hh+9);
+  const offs=[[0,0],[0,-22],[0,22],[-52,-14],[52,-14],[-52,16],[52,16],[0,-44],[0,44],
+   [-92,0],[92,0],[-92,-30],[92,-30],[-92,32],[92,32],[0,-66],[0,66]];
+  const [lox,loy]=offs.find(([ddx,ddy])=>!hit(bx+ddx,by+ddy))||[0,-80];
+  const lx=Math.min(sr.width-hw-2,Math.max(hw+2,bx+lox)),ly=Math.max(14,by+loy);
+  labelBoxes.push({x:lx,y:ly,hw,hh:9});
+  out+=`${w.style==="double"?`<path d="${path}" fill="none" stroke="#e2e8f0" stroke-width="4.4" opacity="${dim?.12:.35}"/>`:""}
+   <path class="wire ${w.flow?"flow":""} ${dim?"dim":""} ${sel?"sel":""}" stroke="${w.color}" color="${w.color}"
+     ${dash?`stroke-dasharray="${dash}"`:""} d="${path}" onclick="selectWire(${i})"/>
+   <polygon points="${chev}" fill="${w.color}" opacity="${dim?.14:.9}" style="filter:brightness(1.3)"/>
+   <polygon points="${arrow}" fill="${w.color}" opacity="${dim?.14:1}" style="filter:drop-shadow(0 0 3px ${w.color}) brightness(1.3)"/>
+   ${w.flow?`<circle r="3.5" fill="${w.color}" stroke="#fff" stroke-width="1.5"><animateMotion dur="1.6s" repeatCount="indefinite" path="${path}"/></circle>`:""}
+   <text class="wlabel ${dim?"dim":""}" x="${lx}" y="${ly}" fill="${w.color}" text-anchor="middle">${esc(labelText)}</text>`});
+ svg.innerHTML=out;svg.dataset.wireCount=String(drawn);scene.dataset.wires=String(drawn);
+ document.querySelectorAll(".desk").forEach(el=>el.classList.toggle("sel",
+  !!SEL&&SEL.type==="person"&&el.dataset.person===SEL.v));
+ document.querySelectorAll(".card").forEach(el=>el.classList.toggle("sel",
+  !!SEL&&SEL.type==="card"&&el.dataset.card===SEL.v));
 }
-fetch("panel-data.json").then(r=>r.ok?r.json():Promise.reject()).then(render).catch(()=>render(SAMPLE));
-addEventListener("resize",()=>fetch("panel-data.json").then(r=>r.ok?r.json():SAMPLE).then(render).catch(()=>render(SAMPLE)));
+function toggle(sel){SEL=(SEL&&SEL.type===sel.type&&SEL.v===sel.v&&SEL.i===sel.i)?null:sel;drawWires(DATA)}
+function selectWire(i){toggle({type:"wire",i,v:i})}
+function selectPerson(v){toggle({type:"person",v})}
+function selectCard(v){toggle({type:"card",v})}
+function load(){fetch("panel-data.json?t="+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(render).catch(()=>render(SAMPLE))}
+setView(VIEW);load();let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>DATA&&drawWires(DATA),150)});
+
+setInterval(load,15000);
 </script></body></html>

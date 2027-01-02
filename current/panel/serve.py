@@ -10,6 +10,14 @@ subprocess.run([sys.executable, str(here / "gen_panel_data.py"), datadir], check
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=str(here), **k)
     def log_message(self, *a): pass
+    def do_GET(self):
+        # 事件/总账登记后自动刷新:数据源比 panel-data 新则重生成
+        if self.path.split("?")[0].endswith("panel-data.json"):
+            out = here / "panel-data.json"
+            srcs = [Path(datadir)/n for n in ("events.jsonl","LEDGER.md","scores.jsonl","TRUSTED-MODELS.md")]
+            if not out.exists() or any(x.exists() and x.stat().st_mtime > out.stat().st_mtime for x in srcs):
+                subprocess.run([sys.executable, str(here/"gen_panel_data.py"), datadir], check=False)
+        super().do_GET()
 with socketserver.TCPServer(("127.0.0.1", port), H) as s:
     print(f"调度室面板: http://127.0.0.1:{port}/  (Ctrl+C 停)")
     s.serve_forever()
