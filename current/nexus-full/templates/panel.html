@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>团队调度室面板已移至 panel/</title>
+<meta http-equiv="refresh" content="0; url=../panel/index.html">
+<body style="font-family:sans-serif;margin:2rem;line-height:1.6">
+<h1>面板真代码在 <code>panel/</code></h1>
+<p>本文件只是入口说明，不再是面板存根。启动真代码：</p>
+<pre>python3 panel/server.py --port 8765</pre>
+<p>验收：</p>
+<pre>python3 panel/test_panel.py</pre>
+<p>若浏览器未自动跳转，请打开 <a href="../panel/index.html">../panel/index.html</a>；完整说明见 <a href="../panel/README.md">panel/README.md</a>。注意：直接打开静态页没有后端 API，正式使用请先启动上面的 server。</p>
+</body>

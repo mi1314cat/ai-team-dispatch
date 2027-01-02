@@ -1,0 +1,93 @@
+{
+ "sample": true,
+ "cards": [
+  {
+   "id": "C-001",
+   "title": "示例:工位派活验证",
+   "detail": "负责人:模型A — 沙箱真派一单验收",
+   "state": "doing",
+   "owner": "模型A",
+   "color": "#38bdf8"
+  },
+  {
+   "id": "C-002",
+   "title": "示例:等主人指定付费模型",
+   "detail": "指定后派重活",
+   "state": "waiting",
+   "owner": "",
+   "color": "#fbbf24"
+  },
+  {
+   "id": "C-003",
+   "title": "示例:旧项目搁置",
+   "detail": "不催不派活",
+   "state": "shelved",
+   "owner": "",
+   "color": "#fb923c"
+  },
+  {
+   "id": "C-004",
+   "title": "示例:首派已交付",
+   "detail": "产物验收打分归档",
+   "state": "done",
+   "owner": "模型B",
+   "color": "#34d399"
+  }
+ ],
+ "people": [
+  {
+   "name": "主管",
+   "vendor": "Muse",
+   "role": "拆活/派活/验收/打分",
+   "color": "#a78bfa",
+   "avg10": null,
+   "mark": "",
+   "doing": "示例:工位派活验证",
+   "state": "working"
+  },
+  {
+   "name": "模型A",
+   "vendor": "厂商A",
+   "role": "重活主力",
+   "color": "#38bdf8",
+   "avg10": 86.0,
+   "mark": "正常",
+   "doing": "示例:工位派活验证",
+   "state": "working"
+  },
+  {
+   "name": "模型B",
+   "vendor": "厂商A",
+   "role": "跑量小活",
+   "color": "#34d399",
+   "avg10": 52.0,
+   "mark": "降级",
+   "doing": "",
+   "state": "idle"
+  }
+ ],
+ "board": [
+  {
+   "employee": "模型A",
+   "model": "model-a",
+   "avg10": 86.0,
+   "count": 12,
+   "mark": "正常",
+   "last_task": "示例任务"
+  },
+  {
+   "employee": "模型B",
+   "model": "model-b",
+   "avg10": 52.0,
+   "count": 10,
+   "mark": "降级",
+   "last_task": "示例任务"
+  }
+ ],
+ "counts": {
+  "doing": 1,
+  "waiting": 1,
+  "shelved": 1,
+  "done": 1
+ }
+}

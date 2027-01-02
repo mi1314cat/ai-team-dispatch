@@ -1,0 +1,10 @@
+{"layers":[
+ {"level":0,"role":"owner","label":"老板","note":"最上层，拍板"},
+ {"level":1,"role":"gm","label":"总经理","note":"拆解派活验收"},
+ {"level":2,"role":"advisor","label":"顾问"},
+ {"level":2,"role":"review","label":"审查验收"},
+ {"level":2,"role":"federation","label":"联邦协作者"},
+ {"level":3,"role":"executor","label":"执行子代理"},
+ {"level":3,"role":"api_employee","label":"API员工池"},
+ {"level":3,"role":"ops","label":"巡检运营"}],
+ "rule":"人物/agent按level从上到下排，老板永远最上层，不得放底部；同层并列"}

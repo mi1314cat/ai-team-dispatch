@@ -1,0 +1,13 @@
+# 个人配置与运行数据：永不进共享仓库（模板 *.example 才进）
+LEDGER.md
+TRUSTED-MODELS.md
+ASSETS.md
+scores.jsonl
+workstation/opencode.json
+workstation/sandbox/
+workstation/logs/
+tools/
+panel/panel-data.local.json
+*.local.*
+.env
+*.env
