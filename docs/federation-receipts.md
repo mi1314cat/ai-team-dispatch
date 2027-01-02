@@ -62,3 +62,22 @@
 
 ## 球权防双停
 一球一账、ACK才交、COMMIT才算、心跳续租、超时巡检、失联接管。传球未ACK球仍归原方；持球租约30分钟，心跳5分钟，巡检独立催办升级；无人认领自动指定接管，禁止双停静默。
+
+## 代码实现：tools/federation_lease.py（防双停巡检）
+
+上节规则的可执行实现，无平台绑定：巡检每轮把联邦工单状态导出 JSON 喂给它，
+按输出动作清单执行催办/开并行切片/降级接管/双停报警，并把 chaseCount+1、
+lastChaseAt 回写工单（否则二次催办降级永不触发）。
+
+```bash
+python3 tools/federation_lease.py tickets.json   # 退出码 0 无动作 / 2 有动作
+python3 tools/federation_lease.py --selftest     # 6 场景自检
+```
+
+动作：`chase_ack`（ACK 超时催对方，球仍归原方）、`open_parallel_slice`
+（原方开并行切片不停工）、`chase_progress`（持球租约过期催进展）、
+`degrade_takeover`（二次催办无进展：标对方疑似离线、球转回原方推进
+可做部分 provisional，对方回来补真验收，只阻塞翻默认/发布）、
+`chase_review`（交回超时催发起方验收）、`double_stop_alarm`
+（双方互等/无球主，升级双方总经理）。阈值默认 ACK 30 分钟、租约 30 分钟、
+催办间隔 30 分钟，可用 `--ack-minutes/--lease-minutes/--chase-interval-minutes` 调。

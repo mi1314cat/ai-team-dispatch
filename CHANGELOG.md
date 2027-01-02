@@ -1,5 +1,11 @@
 # Changelog
 
+## 未发布 联邦防双停落地 + 入口补齐
+
+- 新增 `tools/federation_lease.py`：联邦防双停可执行巡检（ACK 才交球、持球租约、超时催办+开并行切片、二次催办无进展降级接管 provisional、交回催验收、双停报警），无平台绑定，`--selftest` 6 场景自检并纳入 `tools/run_checks.sh`；规则见 `docs/federation-receipts.md`，README/INSTALL/START-HERE 入口同步提及。
+- `INSTALL.md` 重写为拎包入住顺序：面板启动→验收→装技能与触发片段→填本地绑定→工具清单→定时巡检→构建顺序与可选 Space 版，附复刻验收清单。
+- `tools/patrol_push.py` / `tools/dispatch_check.py` 修复并补合成样例（`examples/patrol-cards.sample.json`、`examples/state.sample.json`），统一自检 `bash tools/run_checks.sh` 覆盖样例回归。
+
 ## 0.9.0 面板真代码进包 + 入口与脱敏修复
 
 - 新增 `panel/` 面板真代码（server.py + index.html + test_panel.py，Python 标准库零依赖）：一条命令启动 `python3 panel/server.py --port 8765`，验收 `python3 panel/test_panel.py`；四层办公室（当前 2D 分层+真实事件线）、任务状态机与门禁、assign 落卡、审查、心跳/事件、巡检 push 消费、联邦五段回执。`templates/panel.html` 存根已替换为指向 `panel/` 的入口说明。

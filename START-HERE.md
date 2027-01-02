@@ -34,6 +34,16 @@
 | blocked | `move_task`→blocked | 必填卡点/已试/解锁条件/等谁；解锁回 blocked_from |
 | 归档 | `archive_task` | 不物理删除；cancelled/archived 不复活，续做新建卡引用旧卡 |
 
+**面板模式对照**（只装了 `panel/` 真代码、没有 Space 时，上表 action 换成面板 API）：
+`list_tasks/get_state`→`GET /api/state`；`create_task`→`POST /api/tasks`；
+`move_task`→`POST /api/tasks/{id}/move`；指派→`POST /api/tasks/{id}/assign`；
+审查→`POST /api/tasks/{id}/review`；`heartbeat`→`POST /api/sessions/{id}/heartbeat`；
+`report_session_event`→`POST /api/sessions/{id}/events`；
+巡检→`POST /api/patrol/run` + `POST /api/push/consume`；
+联邦工单→`POST /api/orders` + `/api/orders/{id}/segments`。
+面板状态文件可直接喂 `tools/dispatch_check.py panel/data/state.json` 自检。
+§0 第 1 步的 `~/AGENTS.md` 指你自己平台的常驻指令文件，触发节原文在包内 `agents/AGENTS.snippet.md`，照 INSTALL §3 贴入。
+
 WIP（统一口径）：执行中叶子卡 **3–5 路**、review **≤2**、Ready 常备 **≥3**；低于 3 路且有合格 Ready 没派 = 停车。交回/轮末/定时/阻塞四触发同轮查 Ready 补派，再汇报。
 
 ## 3. 会话、心跳、真实事件与工单（看不见人 = 没维护这几样）
@@ -81,3 +91,4 @@ WIP（统一口径）：执行中叶子卡 **3–5 路**、review **≤2**、Rea
 - **只等主人强调才走调度**：触发靠本页 §1 判定 + AGENTS 常驻节 + 技能 description，漏触发同轮补卡标注。
 - **状态演忙**：无真实回报不许标工作中；心跳过期就让它显示未确认，先登记再干活。
 - **review 堆积/Ready 断粮**：review >2 先验收后派新；Ready <3 当轮拆分补齐。
+- **双队互等双停**：联邦工单每轮巡检喂 `tools/federation_lease.py <tickets.json>`（ACK 才交球、持球租约 30 分钟、超时催办同时本方开并行切片、二次催办无进展降级接管 provisional、双方互等双停报警升级双方总经理）；动作执行后把 chaseCount/lastChaseAt 回写工单，否则降级永不触发。自检 `python3 tools/federation_lease.py --selftest`；规则权威 `docs/federation-receipts.md`。

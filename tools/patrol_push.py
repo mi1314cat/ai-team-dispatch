@@ -8,9 +8,16 @@ from datetime import datetime,timezone
 def parse(t):
     return datetime.fromisoformat(t.replace('Z','+00:00')) if t else None
 def main():
-    data=json.load(open(sys.argv[1])); now=datetime.now(timezone.utc)
+    if len(sys.argv)<2 or sys.argv[1] in ('-h','--help'):
+        print(__doc__); print('退出码: 0=无动作 2=有催办/指派/升级动作或用法错误'); return 0 if len(sys.argv)>1 else 2
+    try: data=json.load(open(sys.argv[1]))
+    except Exception as e: print(f'读取失败: {e}',file=sys.stderr); return 2
+    now=datetime.now(timezone.utc)
     if '--now' in sys.argv: now=parse(sys.argv[sys.argv.index('--now')+1])
-    cards=data.get('cards',data); acts=[]; done=sum(1 for c in cards if c.get('status')=='done')
+    # 兼容三种输入: [卡...] / {cards:[...]} / 面板或调度室状态 {tasks:[...]}
+    cards=data if isinstance(data,list) else (data.get('cards') or data.get('tasks') or [])
+    if not isinstance(cards,list): print('输入须为卡数组或含 cards/tasks 的状态JSON',file=sys.stderr); return 2
+    acts=[]; done=sum(1 for c in cards if c.get('status')=='done')
     for c in cards:
         age=(now-parse(c.get('updatedAt'))).total_seconds()/60 if c.get('updatedAt') else 999
         if c.get('status')=='ready' and age>30:

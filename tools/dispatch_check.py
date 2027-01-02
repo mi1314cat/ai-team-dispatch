@@ -56,8 +56,11 @@ def main(argv):
 
     tasks = state.get("tasks") or []
     members = state.get("members") or []
-    activities = state.get("activities") or []
-    dispatches = state.get("dispatches") or []
+    # 兼容面板状态: events=真实事件, pushConsumptions/push=派工消费记录
+    activities = state.get("activities") or state.get("events") or []
+    dispatches = state.get("dispatches") or state.get("pushConsumptions") or state.get("push") or []
+    if not dispatches:  # 面板模式: assign 事件即派工记录
+        dispatches = [a for a in activities if isinstance(a, dict) and a.get("kind") == "assign"]
     now = datetime.now(timezone.utc)
     issues = []
 

@@ -24,6 +24,8 @@ run pilot-self-test python3 examples/check_pilot.py --self-test
 run advisor-self-test python3 tools/advisor_trigger.py --self-test
 run agent-worker-selftest python3 tools/agent_worker.py --selftest
 run dispatch-check-sample python3 tools/dispatch_check.py examples/state.sample.json
+run patrol-push-sample bash -c 'python3 tools/patrol_push.py examples/patrol-cards.sample.json --now 2027-01-01T01:00:00Z; test $? -eq 2' 
+run federation-lease-selftest python3 tools/federation_lease.py --selftest
 
 if [ "$fail" -eq 0 ]; then
   echo "ALL CHECKS PASS (exit 0)"

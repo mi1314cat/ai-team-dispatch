@@ -76,3 +76,16 @@ bash tools/run_checks.sh
 ```
 
 一条命令跑 panel 测试、pilot 自检、advisor 自检、agent_worker 牢笼自检、dispatch_check 合成样例，逐条 PASS/FAIL，汇总退出码。
+
+## federation_lease.py（联邦工单防双停巡检）
+
+输入联邦工单状态 JSON，输出催办/并行切片/降级接管/双停报警动作清单，
+实现 docs/federation-receipts.md「球权防双停」：传球未 ACK 球归原方、
+持球租约过期催进展、二次催办无进展降级接管、双方互等双停报警。
+与 patrol_push.py 分工：patrol_push 管本方任务卡，federation_lease 管跨队工单，
+巡检每轮两个都跑。执行动作后须回写工单 chaseCount/lastChaseAt。
+
+```bash
+python3 tools/federation_lease.py tickets.json [--now ISO]
+python3 tools/federation_lease.py --selftest
+```
