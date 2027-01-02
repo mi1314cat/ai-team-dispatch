@@ -60,6 +60,10 @@ cp config/config.example.yaml config/config.local.yaml
   持球租约、超时催办+开并行切片、二次催办无进展降级接管、双停报警；
   退出码 0=无动作 2=有动作，规则见 `docs/federation-receipts.md`；
   自检 `python3 tools/federation_lease.py --selftest`）
+- `patrol_federation.py <tickets.json>`：巡检真跑防双停，真调用
+  federation_lease 并原子回写 chaseCount/lastChaseAt（`--dry-run`
+  只看动作不回写；退出码 0=正常 2=输入错；巡检 cron 每轮跑它，
+  样例 `examples/federation-tickets.sample.json`）
 - `check_trusted_share.py` / `stale_check.py` / `intake_check.py` /
   `advisor_trigger.py` / `rate_calc.py`：占比机检/陈旧检查/入口判定/
   顾问触发判定/限额算并发

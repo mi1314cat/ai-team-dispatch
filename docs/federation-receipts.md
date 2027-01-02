@@ -69,8 +69,16 @@
 按输出动作清单执行催办/开并行切片/降级接管/双停报警，并把 chaseCount+1、
 lastChaseAt 回写工单（否则二次催办降级永不触发）。
 
+巡检真跑执行者是 `tools/patrol_federation.py`：真调用 `federation_lease.check`
+判定、输出动作清单，并把 chaseCount+1 / lastChaseAt=now 原子回写工单文件
+（临时文件 + `os.replace`），下轮巡检据此升级催办→降级接管；`--dry-run`
+只输出动作与拟回写值、不改文件。巡检 cron 每轮先跑它，再按 actions 逐条
+执行催办/开并行切片/降级接管，不要只跑纯判定不回写。
+
 ```bash
-python3 tools/federation_lease.py tickets.json   # 退出码 0 无动作 / 2 有动作
+python3 tools/patrol_federation.py tickets.json [--now ISO] [--dry-run]  # 退出码 0 正常 / 2 输入错
+python3 tools/patrol_federation.py --selftest   # 四场景+回写升级自检，样例 examples/federation-tickets.sample.json
+python3 tools/federation_lease.py tickets.json   # 纯判定不回写，退出码 0 无动作 / 2 有动作
 python3 tools/federation_lease.py --selftest     # 6 场景自检
 ```
 

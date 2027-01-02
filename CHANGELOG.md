@@ -2,6 +2,10 @@
 
 ## 未发布 联邦防双停落地 + 入口补齐
 
+- `panel/server.py` 补齐硬门禁与托管版同口径：重大/复杂开发进 ready/running 须门1开源调研+门2顾问规划（pass 或未过期 exempt，缺一拒绝 400 并一次报全含门1/3、门2/3），进 running 另须门3放心模型执行切片（本卡/子卡 owner 在 adaption/beam/iceman 名单，或 expedite 留痕批准人≠操作者+理由≥20字）；一般开发只须门1，非开发不拦；建卡直进 ready 同样过门。review 活跃位上限 2 满员 FIFO 排队不拒绝（queued+queueAt），等主人拍板 interrupt_owner 不占位（主人名经 DISPATCH_OWNER_NAME 注入），离 review 自动晋升队首留 history/事件；done 须门下省审查 pass，排队/等主人时拒绝。旧 state.json 缺 gates/parentId 等字段自动补默认。`panel/test_panel.py` 新增两组用例覆盖八项验收，`panel/README.md` 新增硬门禁一节。
+
+- 新增 `tools/patrol_federation.py`：巡检真跑防双停执行者，真调用 federation_lease 并原子回写 chaseCount/lastChaseAt（`--dry-run` 不回写，退出码 0/2），四场景样例 `examples/federation-tickets.sample.json`，自检验证回写后动作升级降级，纳入 `tools/run_checks.sh`。
+
 - 新增 `tools/federation_lease.py`：联邦防双停可执行巡检（ACK 才交球、持球租约、超时催办+开并行切片、二次催办无进展降级接管 provisional、交回催验收、双停报警），无平台绑定，`--selftest` 6 场景自检并纳入 `tools/run_checks.sh`；规则见 `docs/federation-receipts.md`，README/INSTALL/START-HERE 入口同步提及。
 - `INSTALL.md` 重写为拎包入住顺序：面板启动→验收→装技能与触发片段→填本地绑定→工具清单→定时巡检→构建顺序与可选 Space 版，附复刻验收清单。
 - `tools/patrol_push.py` / `tools/dispatch_check.py` 修复并补合成样例（`examples/patrol-cards.sample.json`、`examples/state.sample.json`），统一自检 `bash tools/run_checks.sh` 覆盖样例回归。

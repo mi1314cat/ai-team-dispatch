@@ -89,3 +89,15 @@ bash tools/run_checks.sh
 python3 tools/federation_lease.py tickets.json [--now ISO]
 python3 tools/federation_lease.py --selftest
 ```
+
+## patrol_federation.py（巡检真跑防双停+回写）
+
+federation_lease 的执行者：读工单 JSON 真调用判定，输出动作清单，
+并把 chaseCount+1/lastChaseAt=now 原子回写工单文件，下轮据此升级
+催办->降级接管。`--dry-run` 只看动作不回写。退出码 0=正常 2=输入错。
+巡检 cron 每轮先跑它，再按 actions 逐条执行催办/并行切片/降级。
+
+```bash
+python3 tools/patrol_federation.py tickets.json [--now ISO] [--dry-run]
+python3 tools/patrol_federation.py --selftest
+```
