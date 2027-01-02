@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>团队调度室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f1420;color:#e8ecf4}
+header{display:flex;gap:12px;align-items:center;padding:8px 14px}
+header h1{font-size:16px;margin:0}button{background:#24304d;color:#fff;border:1px solid #3a4a73;border-radius:6px;padding:5px 10px;cursor:pointer}
+main{max-width:1200px;margin:0 auto;padding:0 10px 16px;overflow-x:hidden}
+/* 紧凑办公室：桌面420px / 手机300px，层高84px，名牌12px */
+#office{position:relative;height:420px;background:linear-gradient(#182238,#111827);border:1px solid #2b3a5f;border-radius:10px;overflow:hidden}
+.layer{height:84px;display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px dashed #2b3a5f}
+.layer .tag{width:86px;flex:none;font-size:12px;color:#9fb0d0}
+.member{text-align:center;width:76px;flex:none}
+.avatar{width:36px;height:36px;margin:0 auto;border-radius:50%;background:#33507e;display:flex;align-items:center;justify-content:center;font-size:15px}
+.member.working .avatar{background:#1d7a4f}.member.stale .avatar{background:#7a5a1d}.member.offline .avatar{background:#3a4152}
+.plate{font-size:12px;line-height:1.25;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate small{display:block;color:#9fb0d0;font-size:11px}
+.federation{border:1px dashed #6b7fae;border-radius:8px;padding:2px 4px}
+#lines{position:absolute;inset:0;pointer-events:none}
+#patrol{height:36px;display:flex;align-items:center;gap:10px;font-size:13px;background:#16203a;border:1px solid #2b3a5f;border-radius:8px;padding:0 12px;margin-top:8px;overflow:hidden;white-space:nowrap}
+.metrics{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;padding:8px 4px}
+.metrics b{color:#8fd0ff}
+#tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.card{background:#16203a;border:1px solid #2b3a5f;border-radius:8px;padding:10px;font-size:13px}
+.card h3{margin:0 0 6px;font-size:14px}.card .meta{color:#9fb0d0;line-height:1.6}
+.badge{display:inline-block;padding:0 7px;border-radius:9px;background:#24304d;font-size:11px}
+.badge.done{background:#1d7a4f}.badge.blocked{background:#8a2f2f}.badge.review{background:#7a5a1d}
+#events{font-size:12px;color:#b9c6e2;line-height:1.7;max-height:180px;overflow:auto}
+@media(max-width:767px){#office{height:300px}.layer{height:70px;padding:4px 6px;gap:4px}
+ .layer .tag{width:52px}.member{width:58px}.avatar{width:30px;height:30px}}
+</style></head><body>
+<header><h1>团队调度室</h1><span id="clock"></span>
+<button onclick="patrol()">跑巡检</button>
+<button onclick="consume()">消费 push</button>
+<button onclick="load()">刷新</button></header>
+<main>
+<section id="office" aria-label="四层办公室"><svg id="lines"></svg><div id="layers"></div></section>
+<div id="patrol">巡检条加载中…</div>
+<div class="metrics" id="metrics"></div>
+<h2 style="font-size:15px">任务卡</h2><section id="tasks"></section>
+<h2 style="font-size:15px">真实事件（线只由事件画，带卡号）</h2><section id="events"></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);return r.json()}
+async function patrol(){await api('/api/patrol/run',{trigger:'manual'});load()}
+async function consume(){await api('/api/push/consume',{trigger:'manual'});load()}
+function memberHtml(m){
+ const cls=m.status==='工作中'?'working':m.status.startsWith('陈旧')?'stale':m.status.startsWith('离线')?'offline':'';
+ return `<div class="member ${cls} ${m.role==='federation'?'federation':''}" data-mid="${m.id}">
+  <div class="avatar">${esc(m.name[0])}</div>
+  <div class="plate" title="${esc(m.name)} ${esc(m.note||'')}">${esc(m.name)}
+  <small>${esc(m.status)}${m.currentCardId?' · #'+m.currentCardId:''}</small></div></div>`}
+async function load(){
+ const s=await api('/api/state');
+ const names={0:'L0 董事会',1:'L1 总经理',2:'L2 顾问/审查/联邦',3:'L3 执行/API/巡检'};
+ $('layers').innerHTML=[0,1,2,3].map(t=>
+  `<div class="layer"><div class="tag">${names[t]}</div>${
+    s.members.filter(m=>m.tier===t).map(memberHtml).join('')}</div>`).join('');
+ const p=s.lastPatrol;
+ $('patrol').textContent=p?`巡检 ${p.at} 查 ${p.checked} 卡 · 待消费 push ${s.pendingPush} 条 · 触发 ${p.trigger}`
+   :'巡检尚未跑 · 待消费 push '+s.pendingPush+' 条';
+ const n=s.metrics.now,t=s.metrics.today;
+ $('metrics').innerHTML=`<span>现在 Ready <b>${n.ready}</b> Running <b>${n.running}</b> Review <b>${n.review}</b> Blocked <b>${n.blocked}</b></span>
+  <span>今日完成 <b>${t.done}</b> 事件 <b>${t.events}</b> 巡检 <b>${t.patrols}</b> 轮</span>`;
+ const byId=Object.fromEntries(s.members.map(m=>[m.id,m.name]));
+ $('tasks').innerHTML=s.tasks.length?s.tasks.map(c=>`<article class="card">
+   <h3>#${c.id} ${esc(c.title)} <span class="badge ${c.status}">${c.status}</span></h3>
+   <div class="meta">项目 ${esc(c.project)} · 执行 ${esc(byId[c.executor]||'未定')} · 球在 ${esc(byId[c.ballHolder]||'—')}<br>
+   验收 ${esc(c.acceptance||'未填')} · 审查 ${c.reviewPass?'pass':'未pass'}${c.escalated?' · 已升级':''}</div></article>`).join('')
+  :'<p>暂无任务卡，用 API 建卡（见 README）。</p>';
+ $('events').innerHTML=s.events.slice(-30).reverse().map(e=>
+   `#${e.id} [${esc(e.kind)}] ${esc(e.note)} <span style="color:#7186ad">${esc(e.at)}</span>`).join('<br>')||'无事件，不画线。';
+ drawLines(s);
+}
+function drawLines(s){
+ /* 线只由真实事件画：actor→target 且带卡号；无事件不画线 */
+ const office=$('office'),box=office.getBoundingClientRect(),svg=$('lines');
+ svg.setAttribute('viewBox',`0 0 ${box.width} ${box.height}`);
+ const pos={};document.querySelectorAll('.member').forEach(el=>{
+   const r=el.getBoundingClientRect();
+   pos[el.dataset.mid]=[r.left-box.left+r.width/2,r.top-box.top+18]});
+ const recent=s.events.filter(e=>e.actor&&e.target&&e.taskId&&pos[e.actor]&&pos[e.target]).slice(-6);
+ svg.innerHTML=recent.map(e=>{const[a,b]=[pos[e.actor],pos[e.target]];
+   return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#8fd0ff" stroke-width="1.5" opacity=".75"/>
+   <text x="${(a[0]+b[0])/2}" y="${(a[1]+b[1])/2-3}" fill="#cfe6ff" font-size="11" text-anchor="middle">#${e.taskId}</text>`}).join('');
+}
+load();setInterval(load,15000);
+</script></body></html>

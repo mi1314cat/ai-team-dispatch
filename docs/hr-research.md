@@ -24,7 +24,7 @@
 RPM/TPM/日限（按账号/key/IP）、可用模型与工具支持、封号风险、续期方式、
 结论（注册/淘汰+理由）、派发并发上限（算完填，见下）。
 
-## 按限额算派发（算例：25 RPM / 25 万 TPM）
+## 按限额算派发（算例，示例数字：25 RPM / 25 万 TPM，非任何具体厂商限额）
 
 工具：`tools/rate_calc.py --rpm 25 --tpm 250000 --avg-tokens 8000 --avg-seconds 120 --calls-per-task 6 --vendor-cap 2`
 

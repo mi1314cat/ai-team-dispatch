@@ -3,7 +3,10 @@
 """派活配额检查器：统计派活日志中"放心员工"占比与玩具任务占比。
 
 用法:
-    python3 check_trusted_share.py <dispatch-log.jsonl> [--min-share 0.3] [--toy-chars 200]
+    python3 check_trusted_share.py <dispatch-log.jsonl> [--min-share 0.3] [--toy-chars 200] [--trusted employee-a,employee-b]
+
+放心员工名单不写死：用 --trusted 传逗号分隔名单，或设环境变量
+DISPATCH_TRUSTED_EMPLOYEES；都不给时用示例名 employee-a,employee-b。
 
 日志为 JSONL，每行一个 JSON 对象，字段包括:
     employee / model / card / task_chars / ok / out
@@ -21,8 +24,8 @@ import os
 import sys
 from collections import Counter
 
-# 放心员工名单
-TRUSTED = ("adaption", "beam", "iceman")
+# 放心员工名单：参数/环境变量传入，默认只是示例名，换成你自己的员工名
+DEFAULT_TRUSTED = ("employee-a", "employee-b")
 # 玩具任务占比上限（固定）
 TOY_RATIO_LIMIT = 0.5
 
@@ -38,6 +41,12 @@ def parse_args(argv=None):
         type=float,
         default=0.3,
         help="放心员工成功占比下限，低于该值报警（默认 0.3）",
+    )
+    parser.add_argument(
+        "--trusted",
+        default=None,
+        help="放心员工名单，逗号分隔；缺省读环境变量 DISPATCH_TRUSTED_EMPLOYEES，"
+             "再缺省用示例名 employee-a,employee-b",
     )
     parser.add_argument(
         "--toy-chars",
@@ -96,13 +105,13 @@ def task_chars_of(rec):
         return 0
 
 
-def summarize(records, toy_chars):
+def summarize(records, toy_chars, trusted=DEFAULT_TRUSTED):
     """统计成功派活数据。仅统计 ok 为真（成功）的记录。"""
     total = 0
     trusted = 0
     toy = 0
     per_emp = Counter()
-    trusted_set = set(TRUSTED)
+    trusted_set = set(trusted)
 
     for rec in records:
         if not rec.get("ok"):
@@ -125,8 +134,10 @@ def pct(num, den):
 
 def main(argv=None):
     args = parse_args(argv)
+    raw_trusted = args.trusted or os.environ.get("DISPATCH_TRUSTED_EMPLOYEES", "")
+    trusted = tuple(x.strip() for x in raw_trusted.split(",") if x.strip()) or DEFAULT_TRUSTED
     records, bad_lines = load_log(args.log)
-    st = summarize(records, args.toy_chars)
+    st = summarize(records, args.toy_chars, trusted)
 
     if bad_lines:
         print("注意: 跳过 %d 行无法解析或格式错误的日志。" % bad_lines, file=sys.stderr)
@@ -142,13 +153,13 @@ def main(argv=None):
     print("===== 派活配额检查汇总 =====")
     print("日志文件: %s" % args.log)
     print("总成功派活数: %d" % st["total"])
-    print("放心员工名单: %s" % ", ".join(TRUSTED))
+    print("放心员工名单: %s" % ", ".join(trusted))
     print("放心员工成功数: %d (占比 %.1f%%)" % (st["trusted"], pct(st["trusted"], st["total"])))
     print("玩具任务数 (task_chars < %d): %d (占比 %.1f%%)"
           % (args.toy_chars, st["toy"], pct(st["toy"], st["total"])))
     print("各员工成功数:")
     if st["per_emp"]:
-        trusted_set = set(TRUSTED)
+        trusted_set = set(trusted)
         for emp, cnt in sorted(st["per_emp"].items(), key=lambda kv: (-kv[1], kv[0])):
             tag = "（放心）" if emp in trusted_set else ""
             print("  - %s%s: %d" % (emp, tag, cnt))

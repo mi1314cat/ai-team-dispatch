@@ -44,3 +44,35 @@ python3 tools/dispatch_check.py <state.json> [--stale-minutes 30]
 backlog 已有进度/结论（陈旧）、复杂卡 owner=总管且无子卡、review>2、
 ready<3、成员全待命却有 running、工单为空但名册有外部员工。
 退出码 0 无问题 / 1 有问题 / 2 用法错误。开工前与轮末各跑一次。
+
+## agent_worker.py（外部模型工具循环执行）
+
+带文件/终端工具循环的执行层：模型只能在任务目录牢笼内 list/read/write/edit/run_command，DENY 正则拦 ssh/sudo/git push/密钥路径，命令 120s 超时。通用 OpenAI 兼容 env 通道，不自带账号/厂商/模型：
+
+```bash
+export DISPATCH_API_BASE="https://api.example.com/v1"
+export DISPATCH_API_KEY=...   # 只走环境变量
+export DISPATCH_MODEL="your-model"
+python3 tools/agent_worker.py --workdir <任务目录> --task-file task.md
+python3 tools/agent_worker.py --selftest   # 无 env 也可跑，只测路径牢笼
+python3 tools/agent_worker.py --help
+```
+
+日志写在任务目录旁 `<workdir>.agent-log.jsonl`（已 gitignore）。
+
+## check_trusted_share.py（放心员工占比机检）
+
+```bash
+python3 tools/check_trusted_share.py <dispatch-log.jsonl> --trusted employee-a,employee-b
+# 或环境变量 DISPATCH_TRUSTED_EMPLOYEES=employee-a,employee-b
+```
+
+放心名单不写死，默认示例名，换成你自己的员工名。
+
+## run_checks.sh（统一自检）
+
+```bash
+bash tools/run_checks.sh
+```
+
+一条命令跑 panel 测试、pilot 自检、advisor 自检、agent_worker 牢笼自检、dispatch_check 合成样例，逐条 PASS/FAIL，汇总退出码。

@@ -1,7 +1,7 @@
 # 可提交示例：只写槽位与参数，不写真实人名、账号、服务器或凭据。
 # binding_ref 格式（只写引用、永不写密钥本身）：env:变量名（如 env:DISPATCH_API_KEY，推荐）| file:本地路径（如 file:~/.config/dispatch/employee.json，文件不入包）| roster:名册ID（如 roster:employee-01，指向名册条目）；留空=未绑定/未配置
 # 使用时复制为 config/config.local.yaml 再填本地绑定；local 文件已被忽略。
-version: "0.8.0"
+version: "0.9.0"
 truth_source: "space"        # 二选一：space=调度室服务端为真相源（有服务端门禁/工单/事件账，推荐）；board=本地看板文件为真相源（降级模式，无服务端门禁，靠规则+自检对账）。资产仓库/名册是 space 模式下与任务卡同属服务端账本的台账，不是第三个选项
 space_slug: ""  # 建好调度室后填你的空间标识
 slots:

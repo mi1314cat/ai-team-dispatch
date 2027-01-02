@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """限额派发计算器：按厂商 RPM/TPM 算每分钟派发路数与推荐并发。
-用法: python3 rate_calc.py --rpm 25 --tpm 250000 --avg-tokens 8000 --avg-seconds 60 [--safety 0.8] [--vendor-cap 2]
+用法（示例数字，非任何具体厂商限额）: python3 rate_calc.py --rpm 25 --tpm 250000 --avg-tokens 8000 --avg-seconds 60 [--safety 0.8] [--vendor-cap 2]
 """
 import argparse, math, sys
 

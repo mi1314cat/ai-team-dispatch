@@ -1,5 +1,5 @@
 # 紧凑全局面板规格（拎包）
-首屏一屏看全：顶部3D办公室占40%高，层级按org-hierarchy模板；中部巡检条一行；下部指标分现在/今日累计两行；项目卡横排可点聚焦。
+首屏一屏看全：顶部办公室占40%高（当前 `panel/` 实现为 2D 分层办公室+真实事件线，3D 为设计说明），层级按org-hierarchy模板；中部巡检条一行；下部指标分现在/今日累计两行；项目卡横排可点聚焦。
 紧凑原则：名牌字号11-12px，层高≤90px，成员头像32px，线条聚合≥6路折叠+badge，手机底部抽屉。
 数据同源：卡/事件/心跳/巡检一处真相，线由真实事件画，无事件不画线。
 
@@ -10,4 +10,4 @@
 验收：首屏不滚动见3D+巡检+指标；层级与模板一致；线带卡号；手机390无横滚。
 agent_worker shell风险：DENY正则拦ssh/sudo/git push/密钥路径，任务目录牢笼，120s超时。
 
-定版：peerOf联邦tier=2平级侧栏；巡检push消费契约：调度室读actions逐条执行wake/assign/escalate并登记事件，无执行API时由总经理会话消费；panel.html为规格存根非完整源码，明示。
+定版：peerOf联邦tier=2平级侧栏；巡检push消费契约：调度室读actions逐条执行wake/assign/escalate并登记事件，无执行API时由总经理会话消费；`panel/` 已是真代码（`python3 panel/server.py --port 8765` 启动，`python3 panel/test_panel.py` 验收），`templates/panel.html` 只是指向 `panel/` 的入口说明，不再是存根。

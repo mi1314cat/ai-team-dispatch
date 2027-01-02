@@ -15,12 +15,13 @@
 
 ## 5 分钟装上
 
-前置：一个能读技能文件、能调工具的主 AI 环境（本包在 Muse 类 agent 环境实测；其他环境按同等概念适配）；**Python 3.9+，本包脚本仅用标准库，无需 pip 安装任何依赖**（已核 `tools/` 与 `examples/` 全部 import）。先验：`python3 --version`。
+前置：一个能读技能文件、能调工具的主 AI 环境（本包在 Muse 类 agent 环境实测；其他环境按同等概念适配）；**Python 3.9+，本包脚本（`panel/`、`tools/`、`examples/`）仅用标准库，无需 pip 安装任何依赖**。先验：`python3 --version`。
 
+0. **先跑面板真代码**（一条命令）：`python3 panel/server.py --port 8765`，浏览器打开 `http://127.0.0.1:8765/`；验收 `python3 panel/test_panel.py` 或统一自检 `bash tools/run_checks.sh`。状态写到 `panel/data/state.json`（已 gitignore）。
 1. **放技能**：把 `skill/SKILL.md` 放进你的技能目录。技能的 description 就是触发器：复杂任务（预计超半小时 / 多人多 agent 协作 / 对外交付 / 跨会话跟进，满足任一）**按提示词判定走调度——这是提示词层判定，可能漏触发，不是工具级硬拦截**（见「诚实边界」）；简单任务直接做。
 2. **贴触发片段**：把 `agents/AGENTS.snippet.md` 的「AI 团队调度触发」一节贴进常驻指令文件（如 AGENTS.md），让每个新聊天都先判定要不要建卡。
 3. **填配置**：复制 `config/config.example.yaml` 为 `config.local.yaml`，填你的绑定：决策者、总经理、调度室地址、已接入的 API 员工（只写凭据引用，格式如 `env:DISPATCH_API_KEY`，即「环境变量名」引用；**密钥本身永不进配置文件**，见 config 注释）。顾问席位未绑定如实灰显，不假装在职。
-4. **建调度室**（可选但推荐）：按 `docs/space-build-prompt.md` 与 `docs/space-import.md` 建一个任务卡服务（看板+服务端门禁+活动登记）。没有调度室时先用 `templates/task-board.md` 本地看板降级运行，恢复后再补录。**注意：本地模式没有服务端门禁**——无验收进就绪、执行者自验收、无证据进完成在本地只能靠规则与自检事后发现，拦不住当下违规；下文「服务端硬门禁」只在建了调度室时成立。
+4. **建调度室**：主入口是包内真代码 `panel/`（`python3 panel/server.py --port 8765`，含看板+服务端门禁+活动登记）。可选：平台支持全栈 Space 时，再按 `docs/space-build-prompt.md`（可选构建提示词，非主入口）与 `docs/space-import.md` 建 Space 版。没有调度室时先用 `templates/task-board.md` 本地看板降级运行，恢复后再补录。**注意：本地模式没有服务端门禁**——无验收进就绪、执行者自验收、无证据进完成在本地只能靠规则与自检事后发现，拦不住当下违规；下文「服务端硬门禁」只在建了调度室时成立。
 5. **跑自检**：先用包内合成样例验证工具本身能跑（预期退出码 0）：`python3 tools/dispatch_check.py examples/state.sample.json`；再对自己的账本跑，见下文。
 
 ## 第一张卡示例
@@ -86,15 +87,16 @@ dispatch-kit/
 ├── agents/              # 常驻触发片段
 ├── config/              # 配置示例与策略示例（本地配置不进包）
 ├── docs/                # 规格、外部 API、好友租约、3D、调度室构建/导入、经验教训
+├── panel/               # 调度室面板真代码（server.py+index.html+test_panel.py，一条命令启动）
 ├── templates/           # 任务卡、看板、名册等模板
-├── tools/               # 一键派活、自检脚本
+├── tools/               # 一键派活、自检脚本、run_checks.sh 统一自检
 └── examples/            # 试点数据与机检脚本
 ```
 
 联邦协作回执工单制：[docs/federation-receipts.md](docs/federation-receipts.md)。
 免费 API 注册前先调研：[docs/hr-research.md](docs/hr-research.md)（含限额派发计算器 `tools/rate_calc.py`）。
 放心模型默认派执行不只审查：[docs/trusted-models.md](docs/trusted-models.md)（含玩具任务机检 `tools/check_trusted_share.py`）；3D 连线颜色=项目、线型=动作：[docs/project-lines.md](docs/project-lines.md)。
-3D 调度室照着做：[docs/3d-implementation.md](docs/3d-implementation.md)（浅等距阶梯 SVG + HTML 名牌、人物工位状态动画、多线流动、名牌模型名散开避让、手机分层，含验收清单）；选型调研见 `docs/3d-design-research.md`。
+面板现状如实标：`panel/` 当前是 2D 分层办公室 + 真实事件线（真代码可跑可测）；3D 阶梯场景是设计说明，未含完整代码，见 [docs/3d-implementation.md](docs/3d-implementation.md)；选型调研见 `docs/3d-design-research.md`。
 
 ## 诚实边界
 

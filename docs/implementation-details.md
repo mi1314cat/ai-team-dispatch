@@ -2,6 +2,8 @@
 
 This document is the implementation contract for `ai-team-dispatch`. A new implementer must be able to build a non-empty, auditable system from it without private context. All examples use generic roles (`dispatcher`, `worker`, `advisor`, `inspector`) and generic IDs.
 
+> Implementation status: `panel/server.py` already implements the core loop in runnable code (four-tier panel, task state machine and gates, assign, review, heartbeat/events, patrol push consumption, federation five-segment receipts; run `python3 panel/server.py --port 8765`, test `python3 panel/test_panel.py`). The rest of this document remains the specification for fuller implementations; where code and spec differ, the spec is the target and the gap must be stated, not hidden.
+
 ## 0. Global Conventions
 
 - IDs: opaque strings (`proj_...`, `mem_...`, `task_...`, `evt_...`).

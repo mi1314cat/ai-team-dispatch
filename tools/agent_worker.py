@@ -1,33 +1,31 @@
 #!/usr/bin/env python3
 """External-model agent worker: sandboxed file tools + tool-call loop.
 
-Adopted 2026-12-31 after reviewing Qiqi's team-workflow share v3 and
-comparing with our own TEAM/WORKFLOW. Implemented independently here:
-- tools: list_files / read_file / write_file only. No exec, no network.
+Generic OpenAI-compatible channel via environment variables only
+(no bundled account, provider, model, or platform credential helper):
+  DISPATCH_API_BASE   e.g. https://api.example.com/v1
+  DISPATCH_API_KEY    your API key (env only; never in code/logs)
+  DISPATCH_MODEL      default model name (or pass --model)
+
+- tools: list_files / read_file / write_file / edit_file / run_command.
 - path cage: every path resolved (symlinks included) must stay in workdir.
-- caps: max steps (default 12), per-request timeout, read truncation.
+- caps: max steps (default 20), per-request timeout, read truncation.
 - loop detection: same tool call 3 times stops the run.
 - log: JSON lines beside the workdir (<workdir>.agent-log.jsonl).
-- credential via dynamic_credentials surrogate only, never in code/logs.
-Only desensitized public content may be sent to external models.
+Only send content your data policy allows to external models; secrets
+themselves are never sent.
 
 Usage:
+  DISPATCH_API_BASE=... DISPATCH_API_KEY=... DISPATCH_MODEL=... \
   agent_worker.py --workdir DIR --task "read input.txt, sum numbers, write result.txt"
-  agent_worker.py --workdir DIR --task-file task.md --model glm-5.2 --max-steps 12
+  agent_worker.py --workdir DIR --task-file task.md --model your-model --max-steps 12
   agent_worker.py --selftest
+  agent_worker.py --help
 """
 import argparse, json, os, re, subprocess, sys, time, urllib.request, urllib.error
 from pathlib import Path
-sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
-from dynamic_credentials import add_surrogate_to_request, read_json_response
 
-PROVIDERS = {
-    "adaption": ("custom.adaption-labs", "api.prod.adaptionlabs.ai",
-                 "https://api.prod.adaptionlabs.ai/api/v1/chat/completions"),
-    "opencode-go": ("custom.opencode-go", "opencode.ai",
-                 "https://opencode.ai/inference/go/openai/v1/chat/completions"),
-}
-# Core tools never given to external models (owner decision 2027-01-01):
+# Core tools never given to external models:
 # credentials/secrets, production machine, outbound messaging, git push.
 DENY = re.compile(r"(\.ssh|id_ed25519|credentials|secure.?vault|sudo\b|git\s+push|ssh\s|scp\s|rm\s+-rf\s+/|mkfs|shutdown|reboot)", re.I)
 
@@ -118,24 +116,23 @@ class Cage:
         except subprocess.TimeoutExpired:
             return "error: command timed out after 120s"
 
-def call_api(provider, model, messages, timeout=120):
-    pid, host, url = PROVIDERS[provider]
+def call_api(base_url, api_key, model, messages, timeout=120):
+    """OpenAI-compatible chat/completions call. Key comes from env only."""
     payload = {"model": model, "messages": messages, "tools": TOOLS,
                "tool_choice": "auto", "max_tokens": 16000}
+    url = base_url.rstrip("/") + "/chat/completions"
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST")
-    req.add_header("User-Agent", "muse-coding-agent/1.0")
+    req.add_header("User-Agent", "dispatch-agent-worker/1.0")
     req.add_header("Accept", "application/json")
     req.add_header("Content-Type", "application/json")
-    if provider == "opencode-go":
-        req.add_header("x-opencode-session", f"agent-worker-{int(time.time())}")
-    add_surrogate_to_request(req, pid, allowed_hosts=[host])
+    req.add_header("Authorization", f"Bearer {api_key}")
     try:
         with urllib.request.build_opener(NoRedirect()).open(req, timeout=timeout) as r:
-            return r.status, read_json_response(r)
+            return r.status, json.loads(r.read().decode("utf-8", "replace"))
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace")[:1200]
 
-def run(provider, model, workdir, task, max_steps):
+def run(base_url, api_key, model, workdir, task, max_steps):
     cage = Cage(workdir)
     log_path = Path(str(cage.root) + ".agent-log.jsonl")
     def log(event):
@@ -152,10 +149,10 @@ def run(provider, model, workdir, task, max_steps):
     ]
     seen = {}
     total_tokens = 0
-    log({"event": "start", "provider": provider, "model": model,
+    log({"event": "start", "model": model,
          "workdir": str(cage.root), "max_steps": max_steps})
     for step in range(1, max_steps + 1):
-        status, resp = call_api(provider, model, messages)
+        status, resp = call_api(base_url, api_key, model, messages)
         if status != 200 or not isinstance(resp, dict):
             log({"event": "api_error", "step": step, "http": status,
                  "body": str(resp)[:500]})
@@ -227,16 +224,31 @@ def selftest():
     return 0
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--provider", default="adaption", choices=list(PROVIDERS))
-    ap.add_argument("--model", default="glm-5.2")
-    ap.add_argument("--workdir")
-    ap.add_argument("--task")
-    ap.add_argument("--task-file")
+    ap = argparse.ArgumentParser(
+        description="外部模型工具循环 worker（OpenAI 兼容，env 通道："
+                    "DISPATCH_API_BASE / DISPATCH_API_KEY / DISPATCH_MODEL）")
+    ap.add_argument("--model", default=None, help="覆盖 DISPATCH_MODEL")
+    ap.add_argument("--workdir", help="任务目录（路径牢笼根）")
+    ap.add_argument("--task", help="任务文本")
+    ap.add_argument("--task-file", help="任务文件路径")
     ap.add_argument("--max-steps", type=int, default=20)
-    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--selftest", action="store_true",
+                    help="只测路径牢笼，不需要任何 env 通道")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(selftest())
+    base_url = os.environ.get("DISPATCH_API_BASE", "")
+    api_key = os.environ.get("DISPATCH_API_KEY", "")
+    model = a.model or os.environ.get("DISPATCH_MODEL", "")
+    if not base_url or not api_key or not model:
+        print("error: 未配置通道。设 DISPATCH_API_BASE / DISPATCH_API_KEY / "
+              "DISPATCH_MODEL 环境变量（key 只走环境变量，不写进代码）。"
+              "本工具不自带账号；只测牢笼可跑 --selftest，看用法跑 --help。",
+              file=sys.stderr)
+        sys.exit(2)
+    if not a.workdir or bool(a.task) == bool(a.task_file):
+        print("error: 需要 --workdir，且 --task 与 --task-file 必须二选一",
+              file=sys.stderr)
+        sys.exit(2)
     task = a.task or Path(a.task_file).read_text(encoding="utf-8")
-    sys.exit(run(a.provider, a.model, a.workdir, task, a.max_steps))
+    sys.exit(run(base_url, api_key, model, a.workdir, task, a.max_steps))

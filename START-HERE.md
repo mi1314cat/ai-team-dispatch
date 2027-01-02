@@ -1,6 +1,6 @@
 # START HERE — AI 团队调度接手包（给接手的 AI，一页看完就能干活）
 
-> 真相源 = 调度室 Space（slug 自填，示例 `dispatch`）任务卡；本目录是本地镜像与名册。冲突以 调度室 为准，先对账再派活。
+> 真相源 = 调度室任务卡。主入口是包内真代码 `panel/`：`python3 panel/server.py --port 8765` 启动，`python3 panel/test_panel.py` 验收，统一自检 `bash tools/run_checks.sh`。若另建 Space 版调度室（slug 自填，示例 `dispatch`），冲突以调度室为准，先对账再派活；本目录是本地镜像与名册。
 > 完整规则：技能 `ai_team_management`（`skill/SKILL.md`）；本地绑定：`config/config.local.yaml`（由 config.example.yaml 复制自填，不提交）；名册：`templates/roster.example.yaml` 自填。
 
 ## 0. 开工顺序（每次接手/新聊天先做，5 分钟）

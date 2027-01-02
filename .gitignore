@@ -3,3 +3,12 @@ config.local.yaml
 dispatch-log.jsonl
 __pycache__/
 .env
+panel/data/
+data/
+*.agent-log.jsonl
+out/
+state.json
+.env.*
+!.env.example
+*.log
+.tmp/
