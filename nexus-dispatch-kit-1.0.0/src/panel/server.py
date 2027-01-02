@@ -5,6 +5,12 @@
 状态：src/panel/data/state.json（首次自动种子；可用 --data 指定路径，测试隔离用）
 真相源原则：卡/事件/心跳/巡检一处状态；前端线只由真实事件画；
 心跳只证在线，工作中认事件；执行者不自验收；无审查 pass 不 done。
+硬门禁：重大/复杂开发进 ready/running 须门1开源调研+门2顾问规划
+（pass 或未过期 exempt，缺一拒绝并一次报全），进 running 另须门3
+放心模型执行切片（owner/子卡 owner 在放心名单，或 expedite 留痕）；
+一般开发只须门1；非开发不拦。review 活跃位上限 2，满员 FIFO 排队
+不拒绝，等主人拍板标 interrupt_owner 不占位，空位自动晋升队首；
+done 须门下省审查 pass，排队/等主人时拒绝。
 """
 import argparse, json, os, threading
 from datetime import datetime, timezone, timedelta
@@ -31,7 +37,7 @@ TRANSITIONS = {
     "backlog": {"ready", "blocked", "archived"},
     "ready": {"running", "blocked", "backlog"},
     "running": {"review", "blocked"},
-    "review": {"done", "running", "blocked"},
+    "review": {"done", "running", "blocked", "archived"},
     "blocked": {"backlog", "ready", "running", "review"},
     "done": {"running"},
     "archived": set(),
@@ -64,7 +70,16 @@ def seed():
 def load():
     if DATA_PATH.exists():
         try:
-            return json.loads(DATA_PATH.read_text(encoding="utf-8"))
+            st = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+            # 旧 state.json 无 gates/parentId 等新字段时补默认，不崩
+            for k, v in seed().items():
+                st.setdefault(k, v)
+            for t in st["tasks"]:
+                t.setdefault("gates", {})
+                t.setdefault("parentId", None)
+                t.setdefault("waitingFor", "")
+                t.setdefault("history", [])
+            return st
         except (ValueError, OSError):
             pass
     st = seed()
@@ -171,12 +186,17 @@ def create_task(st, body):
          "owner": owner, "reviewer": reviewer, "executor": body.get("executor"),
          "ballHolder": body.get("executor") or owner,
          "acceptance": body.get("acceptance", ""), "scope": body.get("scope", ""),
+         "goal": body.get("goal", body.get("objective", "")),
+         "parentId": body.get("parentId"), "waitingFor": body.get("waitingFor", ""),
+         "gates": dict(body["gates"]) if isinstance(body.get("gates"), dict) else {},
+         "expediteApprover": body.get("expediteApprover", ""),
+         "expediteReason": body.get("expediteReason", ""), "history": [],
          "project": body.get("project", "默认项目"),
          "priority": body.get("priority", "normal"), "evidence": body.get("evidence", ""),
          "reviewPass": False, "escalated": False,
          "createdAt": now_iso(), "updatedAt": now_iso(), "doneAt": None}
     if status == "ready":
-        check_ready(t)
+        check_ready(st, t, body)
         t["status"] = "ready"
     st["seq"]["task"] = t["id"]
     st["tasks"].append(t)
@@ -185,12 +205,146 @@ def create_task(st, body):
     return t
 
 
-def check_ready(t):
+def check_ready(st, t, body=None):
     missing = [k for k in ("acceptance", "owner", "reviewer") if not t.get(k)]
     if missing:
         raise ApiError(f"进 ready 必填：{', '.join(missing)}")
     if t["owner"] == t["reviewer"]:
         raise ApiError("owner 与 reviewer 不能是同一人")
+    check_hard_gates(st, t, "ready", body or {})
+
+
+# ---------- 硬门禁（三道门 + review 排队解耦） ----------
+
+MAJOR_WORDS = ("新功能", "系统", "平台", "架构", "重构", "面板", "协议", "调度",
+               "重大", "复杂", "新项目", "核心", "迁移", "集成")
+GENERAL_WORDS = ("开发", "实现", "修复", "脚本", "工具", "编码", "编程")
+NON_MAJOR_WORDS = ("审查", "巡检", "同步")  # 这类标题不按重大开发拦
+TRUSTED_OWNERS = ("adaption", "beam", "iceman")  # 放心模型名单（包含匹配）
+REVIEW_ACTIVE_MAX = 2
+GATE_ALIASES = {
+    "开源调研": ("开源调研", "开源调研门", "research", "opensource", "open_source"),
+    "顾问规划": ("顾问规划", "顾问规划门", "advisor", "consultation"),
+    "门下省审查": ("门下省审查", "审查", "api_review", "review"),
+}
+# 等主人拍板的通用词；具体主人名用环境变量 DISPATCH_OWNER_NAME 注入，不写死私人词
+OWNER_WAIT_WORDS = ("主人", "老板", "owner")
+
+
+def gate_of(t, name):
+    gates = t.get("gates") if isinstance(t.get("gates"), dict) else {}
+    for alias in GATE_ALIASES[name]:
+        if isinstance(gates.get(alias), dict):
+            return gates[alias]
+    return {}
+
+
+def gate_state(t, name, at=None):
+    """返回 (是否过门, 说明)。exempt 须带未过期 expiresAt，过期视为未过门。"""
+    g = gate_of(t, name)
+    status = str(g.get("status", "")).lower()
+    if status in ("pass", "passed", "approved", "ok"):
+        return True, "pass"
+    if status == "exempt":
+        exp = parse(g.get("expiresAt"))
+        if exp is None:
+            return False, "exempt 缺 expiresAt（豁免须留痕带过期时间）"
+        if exp <= (at or datetime.now(timezone.utc)):
+            return False, f"exempt 已过期（expiresAt={g.get('expiresAt')}）"
+        return True, "exempt 未过期"
+    return False, f"status={status or '未登记'}"
+
+
+def dev_level(t):
+    """major=重大/复杂开发，general=一般开发，none=非开发不拦。"""
+    title = str(t.get("title", ""))
+    text = title + " " + str(t.get("goal", "") or t.get("objective", ""))
+    if any(w in text for w in MAJOR_WORDS) and not any(w in title for w in NON_MAJOR_WORDS):
+        return "major"
+    if any(w in text for w in GENERAL_WORDS):
+        return "general"
+    return "none"
+
+
+def trusted_slice(st, t):
+    owners = [t.get("owner")]
+    owners += [c.get("owner") for c in st["tasks"]
+               if str(c.get("parentId")) == str(t.get("id"))]
+    return any(any(w in str(o).lower() for w in TRUSTED_OWNERS)
+               for o in owners if o)
+
+
+def expedite_ok(t, body):
+    exp = body.get("expedite") if isinstance(body.get("expedite"), dict) else {}
+    approver = body.get("expediteApprover") or exp.get("approver") or t.get("expediteApprover")
+    reason = body.get("expediteReason") or exp.get("reason") or t.get("expediteReason") or ""
+    return bool(approver) and approver != body.get("actor") and len(str(reason)) >= 20
+
+
+def check_hard_gates(st, t, to, body):
+    """ready/running 硬门禁：缺门一次报全，拒绝文案含门N/3。"""
+    level = dev_level(t)
+    if level == "none":
+        return
+    fails = []
+    ok, why = gate_state(t, "开源调研")
+    if not ok:
+        fails.append(f"门1/3 开源调研未过（{why}）")
+    if level == "major":
+        ok, why = gate_state(t, "顾问规划")
+        if not ok:
+            fails.append(f"门2/3 顾问规划未过（{why}）")
+        if to == "running" and not trusted_slice(st, t) and not expedite_ok(t, body):
+            fails.append("门3/3 放心模型执行切片未过（owner/子卡 owner 不在放心名单"
+                         " adaption/beam/iceman，且无 expedite 留痕："
+                         "expediteApprover≠actor 且 expediteReason≥20字）")
+    if fails:
+        raise ApiError("硬门禁未过（一次报全）：" + "；".join(fails))
+
+
+def review_gate_status(t):
+    return str(gate_of(t, "门下省审查").get("status", "")).lower()
+
+
+def active_review_count(st, exclude_id=None):
+    return sum(1 for x in st["tasks"] if x["status"] == "review"
+               and str(x["id"]) != str(exclude_id)
+               and review_gate_status(x) not in ("queued", "interrupt_owner"))
+
+
+def set_review_gate(t, status, **extra):
+    gates = t.setdefault("gates", {})
+    if not isinstance(gates, dict):
+        gates = t["gates"] = {}
+    g = dict(gate_of(t, "门下省审查"))
+    g.update({"status": status, **extra})
+    gates["门下省审查"] = g
+    return g
+
+
+def waits_for_owner(t, body):
+    waiting = str(body.get("waitingFor") or t.get("waitingFor") or "")
+    words = OWNER_WAIT_WORDS + ((os.environ["DISPATCH_OWNER_NAME"],)
+                                 if os.environ.get("DISPATCH_OWNER_NAME") else ())
+    return any(w in waiting for w in words)
+
+
+def promote_review_queue(st):
+    """空位出现后 FIFO 晋升排队首位：清 queued 标、留 history 与事件。"""
+    while active_review_count(st) < REVIEW_ACTIVE_MAX:
+        queued = sorted(
+            (x for x in st["tasks"] if x["status"] == "review"
+             and review_gate_status(x) == "queued"),
+            key=lambda x: (str(gate_of(x, "门下省审查").get("queueAt", "")), x["id"]))
+        if not queued:
+            return
+        head = queued[0]
+        set_review_gate(head, "pending", promotedAt=now_iso())
+        head.setdefault("history", []).append(
+            {"at": now_iso(), "note": "review 排队晋升活跃位（FIFO 队首）"})
+        head["updatedAt"] = now_iso()
+        add_event(st, "review_promote", actor="patrol", target=head.get("reviewer"),
+                  task_id=head["id"], note=f"#{head['id']} review 排队晋升活跃位")
 
 
 def move_task(st, tid, body):
@@ -200,13 +354,20 @@ def move_task(st, tid, body):
     to, actor = body.get("to"), body.get("actor")
     if to not in TRANSITIONS.get(t["status"], set()):
         raise ApiError(f"非法流转 {t['status']} → {to}")
-    for k in ("acceptance", "owner", "reviewer", "evidence"):
+    for k in ("acceptance", "owner", "reviewer", "evidence", "goal",
+              "parentId", "waitingFor", "expediteApprover", "expediteReason"):
         if body.get(k):
             t[k] = body[k]
+    if isinstance(body.get("gates"), dict):
+        gates = t.get("gates") if isinstance(t.get("gates"), dict) else {}
+        gates.update(body["gates"])
+        t["gates"] = gates
     if body.get("reviewPass") is not None:
         t["reviewPass"] = bool(body["reviewPass"])
     if to == "ready":
-        check_ready(t)
+        check_ready(st, t, body)
+    if to == "running":
+        check_hard_gates(st, t, "running", body)
     if to == "running" and t["status"] != "done" and not (t.get("executor") or t.get("owner")):
         raise ApiError("进 running 须先 assign 执行者")
     if to == "running" and t["status"] == "done" and not body.get("reason"):
@@ -216,8 +377,11 @@ def move_task(st, tid, body):
     if to == "done":
         if not t.get("evidence"):
             raise ApiError("done 须有证据")
-        if not t.get("reviewPass"):
-            raise ApiError("无审查 pass 不 done")
+        rg = review_gate_status(t)
+        if rg in ("queued", "interrupt_owner"):
+            raise ApiError(f"门下省审查 {rg}（排队/等主人拍板中）未 pass，不能 done")
+        if not t.get("reviewPass") and rg not in ("pass", "passed", "approved", "ok"):
+            raise ApiError("无审查 pass 不 done（门下省审查未 pass）")
         if not actor:
             raise ApiError("done 须写验收人 actor")
         if actor in (t.get("executor"), t.get("owner")):
@@ -227,6 +391,19 @@ def move_task(st, tid, body):
     if to == "blocked":
         t["blockedFrom"] = t["status"]
         t["blockedReason"] = body.get("reason", "")
+    was_review = t["status"] == "review"
+    if to == "review":
+        # 活跃位上限 2：满员不拒绝、FIFO 排队；等主人拍板不占位
+        if waits_for_owner(t, body):
+            set_review_gate(t, "interrupt_owner", queueAt=now_iso())
+            t.setdefault("history", []).append(
+                {"at": now_iso(), "note": "review 等主人拍板（interrupt_owner，不占活跃位）"})
+        elif active_review_count(st, exclude_id=t["id"]) >= REVIEW_ACTIVE_MAX:
+            set_review_gate(t, "queued", queueAt=now_iso())
+            t.setdefault("history", []).append(
+                {"at": now_iso(), "note": "review 活跃位满，FIFO 排队（queued）"})
+        elif review_gate_status(t) in ("queued", "interrupt_owner", ""):
+            set_review_gate(t, "pending")
     t["status"] = to
     t["updatedAt"] = now_iso()
     if to == "done":
@@ -238,6 +415,8 @@ def move_task(st, tid, body):
         t["ballHolder"] = t.get("executor") or t.get("owner")
     add_event(st, "move", actor=actor or "gm", target=t.get("ballHolder"),
               task_id=t["id"], note=f"#{t['id']} → {to}")
+    if was_review and to in ("done", "running", "blocked", "archived"):
+        promote_review_queue(st)
     return t
 
 
@@ -248,7 +427,12 @@ def review_task(st, tid, body):
     actor = body.get("actor")
     if actor in (t.get("executor"), t.get("owner")):
         raise ApiError("执行者不自验收")
+    if body.get("pass") and review_gate_status(t) in ("queued", "interrupt_owner"):
+        raise ApiError(f"门下省审查 {review_gate_status(t)}（排队/等主人拍板中），"
+                       "晋升活跃位或主人拍板后才能审查 pass")
     t["reviewPass"] = bool(body.get("pass"))
+    set_review_gate(t, "pass" if t["reviewPass"] else "pending",
+                    **({"reviewedAt": now_iso(), "reviewer": actor} if t["reviewPass"] else {}))
     if body.get("evidence"):
         t["evidence"] = body["evidence"]
     t["updatedAt"] = now_iso()

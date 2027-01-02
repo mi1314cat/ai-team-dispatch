@@ -69,6 +69,39 @@ curl -s -X POST $B/api/push/consume -d '{"trigger":"cron"}'
 curl -s $B/api/state | head -c 600
 ```
 
+## 硬门禁（三道门 + review 排队解耦）
+
+本地 panel 与托管版同口径，服务端硬执行、绕不过：
+
+- **分类**：按标题/目标（`goal`）关键词判级——重大/复杂开发（新功能/系统/平台/
+  架构/重构/面板/协议/调度/重大/复杂/新项目/核心/迁移/集成，且标题非审查/巡检/同步类）、
+  一般开发（开发/实现/修复/脚本/工具/编码/编程）、非开发不拦。
+- **门1 开源调研 / 门2 顾问规划**：重大开发进 `ready`/`running` 须两门都过，
+  一般开发只须门1。过门 = `gates.开源调研.status=pass`（顾问同理），或
+  `status=exempt` 且带未过期 `expiresAt`（豁免须留痕，过期/缺过期时间视为未过门）。
+  缺门拒绝 400 并一次报全，文案含 `门1/3`、`门2/3`。
+- **门3 放心模型执行切片**：重大开发进 `running` 另须本卡或子卡（`parentId` 指向本卡）
+  的 `owner` 在放心名单（adaption/beam/iceman，大小写不敏感包含匹配），或
+  expedite 留痕（`expediteApprover`≠操作者且 `expediteReason`≥20 字，move 请求可带）。
+  缺门拒绝文案含 `门3/3`。
+- **review 排队解耦**：活跃位上限 2（`review` 且 `gates.门下省审查.status` 非
+  `queued`/`interrupt_owner` 计数）。满员 move 到 review 不拒绝，标
+  `queued`+`queueAt` 进 FIFO；`waitingFor` 含主人/老板（具体主人名用环境变量
+  `DISPATCH_OWNER_NAME` 注入）标 `interrupt_owner` 不占位。离开 review
+  （done/running/blocked/archived）后自动晋升队首：清 `queued` 改 `pending`，
+  `history` 与事件留痕。
+- **done**：须 `gates.门下省审查` pass（审查动作自动同步）且 reviewer 验收；
+  `queued`/`interrupt_owner` 时拒绝并说明，排队中也不能偷跑审查 pass。
+- 兼容：旧 `state.json` 无 `gates`/`parentId`/`waitingFor`/`history` 字段自动补默认不崩；
+  建卡直接进 `ready` 同样过门，无旁路。
+
+```bash
+# 重大开发无调研/顾问进 ready → 400 一次报全门1/3+门2/3
+curl -s -X POST $B/api/tasks -d '{"title":"新功能：调度面板重构","owner":"executor","reviewer":"reviewer","acceptance":"有证据"}'
+curl -s -X POST $B/api/tasks/2/move -d '{"to":"ready","actor":"gm"}'   # 期望 400
+```
+
+
 ## 自测
 
 ```bash
@@ -76,7 +109,9 @@ python3 src/panel/test_panel.py
 ```
 
 覆盖：状态机拒绝、assign 落卡、push 消费幂等+触发来源、巡检生成催办、
-无审查不 done、心跳不等于工作中/陈旧判定、联邦无接单不进行中+五段回执。
+无审查不 done、心跳不等于工作中/陈旧判定、联邦无接单不进行中+五段回执、
+硬门禁三道门（无调研/无顾问/无放心切片/豁免过期被拒、expedite 与子卡切片放行）、
+review 满员排队不拒、interrupt 不占位、空位 FIFO 晋升、排队中 done 被拒。
 
 ## 与平台托管版的差距（如实标）
 

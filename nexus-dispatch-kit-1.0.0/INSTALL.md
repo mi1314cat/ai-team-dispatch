@@ -42,7 +42,7 @@ python3 src/panel/server.py --port 8765
 ## 2. 跑自检（两条命令都应全过）
 
 ```bash
-python3 src/panel/test_panel.py   # 期望：Ran 5 tests / OK
+python3 src/panel/test_panel.py   # 期望：Ran 7 tests / OK
 bash src/tools/run_checks.sh      # 期望：末行 ALL CHECKS PASS (exit 0)，退出码 0
 ```
 
@@ -142,7 +142,7 @@ START-HERE §2 对照表。
 
 - [ ] `sha256sum -c MANIFEST.sha256` 全 OK，VERSION 为 1.0.0
 - [ ] 面板启动，首屏四层办公室可见，无横滚
-- [ ] `src/panel/test_panel.py` 5 测试 OK，`run_checks.sh` ALL PASS
+- [ ] `src/panel/test_panel.py` 7 测试 OK，`run_checks.sh` ALL PASS
 - [ ] curl 链：建卡/assign/running/review/无 pass done 被拒/pass 后 done
 - [ ] 技能已装且新聊天复杂任务触发建卡（首条回复带卡号），简单任务不建卡
 - [ ] config.local.yaml 已填绑定，无密钥明文；名册已自填

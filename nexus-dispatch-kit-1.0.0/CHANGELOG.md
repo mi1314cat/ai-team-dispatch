@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 修订三（D3b 面板增量同步）
+
+- 同步硬门禁面板增量进正式包 `src/panel/`：server.py 三道门
+  （开源调研/顾问规划/放心模型执行切片）+ review 排队解耦，
+  test_panel 增至 7 测试；panel README/INSTALL 口径同步。
+  至此根目录旧布局与正式包子目录增量对齐，后续增量先落子目录。
+
 ## 1.0.0 修订二（D3 增量同步）
 
 - 同步巡检真跑增量进正式包：`src/tools/patrol_federation.py`（真调用
