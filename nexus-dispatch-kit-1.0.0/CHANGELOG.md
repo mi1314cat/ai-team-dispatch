@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 修订二（D3 增量同步）
+
+- 同步巡检真跑增量进正式包：`src/tools/patrol_federation.py`（真调用
+  federation_lease 判定并原子回写 chaseCount/lastChaseAt）+ 样例
+  `src/examples/federation-tickets.sample.json`；run_checks 增至 8 项，
+  INSTALL/tools README/CONTRACTS/federation-receipts 口径同步。
+  根目录旧布局与正式包子目录不再两张皮，增量以子目录为准同步。
+
 ## 1.0.0 修订（复刻方缺陷回补）
 
 - INSTALL 第 0 步补获取路径：仓库无 zip，写明 git clone 后进

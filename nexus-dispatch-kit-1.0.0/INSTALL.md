@@ -49,7 +49,7 @@ bash src/tools/run_checks.sh      # 期望：末行 ALL CHECKS PASS (exit 0)，�
 - 期望：面板测试覆盖状态机拒绝、assign 落卡、push 消费幂等+触发
   来源、无审查不 done、心跳≠工作中、联邦无接单不进行中；
   run_checks 覆盖面板/试点/顾问触发/agent-worker/自检样例/巡检样例/
-  联邦防双停共 7 项。
+  联邦防双停/巡检真跑回写共 8 项。
 - 坑：某项 FAIL 先看该项输出与退出码，不要跳过；Python 版本 <3.9
   先升级。run_checks 可在任意目录调用（脚本自定位包根）。
 

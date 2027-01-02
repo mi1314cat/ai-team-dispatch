@@ -75,7 +75,7 @@ python3 src/tools/check_trusted_share.py <dispatch-log.jsonl> --trusted employee
 bash src/tools/run_checks.sh
 ```
 
-一条命令跑 7 项：panel 测试、pilot 自检、advisor 自检、agent_worker 牢笼自检、dispatch_check 合成样例、patrol_push 样例、federation_lease 防双停自检，逐条 PASS/FAIL，汇总退出码。
+一条命令跑 8 项：panel 测试、pilot 自检、advisor 自检、agent_worker 牢笼自检、dispatch_check 合成样例、patrol_push 样例、federation_lease 防双停自检、patrol_federation 巡检真跑自检，逐条 PASS/FAIL，汇总退出码。
 
 ## 其余工具（无自检，验收条目见包根 TEACHING.md）
 
@@ -96,4 +96,16 @@ bash src/tools/run_checks.sh
 ```bash
 python3 src/tools/federation_lease.py tickets.json [--now ISO]
 python3 src/tools/federation_lease.py --selftest
+```
+
+## patrol_federation.py（巡检真跑防双停+回写）
+
+federation_lease 的执行者：读工单 JSON 真调用判定，输出动作清单，
+并把 chaseCount+1/lastChaseAt=now 原子回写工单文件，下轮据此升级
+催办->降级接管。`--dry-run` 只看动作不回写。退出码 0=正常 2=输入错。
+巡检 cron 每轮先跑它，再按 actions 逐条执行催办/并行切片/降级。
+
+```bash
+python3 src/tools/patrol_federation.py tickets.json [--now ISO] [--dry-run]
+python3 src/tools/patrol_federation.py --selftest
 ```

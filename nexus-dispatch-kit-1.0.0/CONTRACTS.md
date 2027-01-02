@@ -31,6 +31,7 @@
 | `dispatch_employee.py` | 一条命令派 API 员工（单轮问答） | env 三件套 + `--card/--task(-file)/--out` | 产物文件（头标「待总经理验收」）+ 工单日志 jsonl | 不带工具循环；换通道改 `call_employee()` 适配点 |
 | `agent_worker.py` | 外部模型文件/终端工具循环 | env 三件套 + `--workdir/--task(-file)/--max-steps` | 任务目录内改动 + 结果摘要 | 路径牢笼外不读写；核心工具不给；`--selftest` 无 env 可跑 |
 | `dispatch_check.py` | 账本漂移自检（七类） | state JSON（面板状态文件可直喂） | 问题清单；退出码 0 无问题/1 有问题/2 用法错误 | 只报告不修复；兼容 camelCase/snake_case 与 `{"data":{}}` 包装 |
+| `patrol_federation.py` | 巡检真跑防双停执行者 | 联邦工单 JSON + `--now`/`--dry-run` | actions JSON + chaseCount/lastChaseAt 原子回写；0 正常/2 输入错 | 只判定+回写账本，催办/降级动作由巡检调用方执行 |
 | `patrol_push.py` | 巡检推进判定 | 卡片 JSON + `--now` | actions JSON（wake/assign/escalate/gate_red）；0 无动作/2 有动作 | 只产动作清单，执行与回写由调用方做 |
 | `federation_lease.py` | 联邦防双停巡检 | 工单状态 JSON | 动作清单（chase_ack/open_parallel_slice/chase_progress/degrade_takeover/chase_review/double_stop_alarm）；0/2 | 调用方必须回写 chaseCount/lastChaseAt，否则降级永不触发 |
 | `check_trusted_share.py` | 放心员工占比/玩具任务机检 | dispatch-log.jsonl + `--trusted` 名单 | 占比报告 | 名单不写死：参数或 env `DISPATCH_TRUSTED_EMPLOYEES` |
