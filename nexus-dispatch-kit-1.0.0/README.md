@@ -29,7 +29,7 @@ sha256sum -c MANIFEST.sha256
 python3 src/panel/server.py --port 8765   # 打开 http://127.0.0.1:8765/
 # 2. 验收
 python3 src/panel/test_panel.py
-bash src/tools/run_checks.sh              # 期望末行 ALL CHECKS PASS
+bash src/tools/run_checks.sh              # 期望末行 ALL CHECKS PASS (exit 0)
 ```
 
 然后按 `INSTALL.md` 装技能与触发片段、填配置、接定时巡检。

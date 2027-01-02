@@ -3,14 +3,24 @@
 前置：Python 3.9+（`python3 --version` 验证），本包零第三方依赖，
 不用 pip 装任何东西。每步写清：做什么 / 期望看到什么 / 常见坑与解法。
 
-## 0. 解压与校验完整性
+## 0. 获取与校验完整性
+
+两种获取方式，任选其一（仓库里没有 zip，别找 zip）：
 
 ```bash
+# 方式 A：从 GitHub 仓库拉取，正式包在子目录里
+git clone https://github.com/mi1314cat/ai-team-dispatch.git
+cd ai-team-dispatch/nexus-dispatch-kit-1.0.0
+# 方式 B：拿到 zip 包时解压
 unzip nexus-dispatch-kit-1.0.0.zip
 cd nexus-dispatch-kit-1.0.0
+# 两种方式之后都在包根目录执行：
 cat VERSION                  # 期望：1.0.0
 sha256sum -c MANIFEST.sha256 # 期望：每行 OK，无 FAILED
 ```
+
+注意：仓库根目录的旧布局（panel/、tools/、skill/ 等）是历史对照，
+不要照旧布局装；正式包只认 `nexus-dispatch-kit-1.0.0/` 子目录。
 
 - 期望：全部 OK。坑：有 FAILED 或缺文件 = 包损坏或被改，重新获取，
   不要带着损坏包往下装。MANIFEST 不含自身，属正常。
@@ -33,7 +43,7 @@ python3 src/panel/server.py --port 8765
 
 ```bash
 python3 src/panel/test_panel.py   # 期望：Ran 5 tests / OK
-bash src/tools/run_checks.sh      # 期望：末行 ALL CHECKS PASS，退出码 0
+bash src/tools/run_checks.sh      # 期望：末行 ALL CHECKS PASS (exit 0)，退出码 0
 ```
 
 - 期望：面板测试覆盖状态机拒绝、assign 落卡、push 消费幂等+触发

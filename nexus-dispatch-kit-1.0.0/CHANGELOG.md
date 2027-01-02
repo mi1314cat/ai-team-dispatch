@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 修订（复刻方缺陷回补）
+
+- INSTALL 第 0 步补获取路径：仓库无 zip，写明 git clone 后进
+  `nexus-dispatch-kit-1.0.0/` 子目录（或 zip 解压）两种方式，旧布局勿装。
+- INSTALL/README 自检期望末行与实际输出对齐：`ALL CHECKS PASS (exit 0)`。
+- CONTRACTS 巡检节明说：push assign 只落卡停 ready，不自动 running。
+
 ## 1.0.0 完整工程包（陌生 Muse 照包复刻）
 
 - 结构归一：源码进 `src/`（panel/tools/skill/agents/templates/examples），
